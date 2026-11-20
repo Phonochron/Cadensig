@@ -1,8 +1,16 @@
 # Problem definition
 
-A fixed phrase supplies the text for a credential check. Cadensig studies whether timing features from that phrase can help verify a claimed identity when every participant knows the same phrase.
+## Intended users and problem
 
-The intended users are students and researchers studying behavioral verification. An enrolled participant and a later claimant are simulated roles for benchmark evaluation.
+The primary intended users are university students who sign in to applications on personal or shared computers. A password check confirms that the person entered the correct text. It gives the application no evidence that the typing pattern matches the legitimate account holder.
+
+## Proposed use case
+
+Cadensig studies whether typing a fixed phrase can provide a supplementary verification signal alongside a password check. An application could compare the timing of a later attempt with a reference collected during enrollment.
+
+## Evaluation scope
+
+The current scope is offline research using the CMU Keystroke Dynamics Benchmark Dataset. Benchmark records provide enrollment and probe samples. The intended student users describe the proposed application context. [Official CMU benchmark](https://www.cs.cmu.edu/~keystroke/).
 
 ## Research questions
 
@@ -13,4 +21,6 @@ The intended users are students and researchers studying behavioral verification
 
 The proposed model embeds enrollment and probe samples with a shared encoder and compares them by similarity. The [experiment protocol](03_experiment_protocol.md) defines how to evaluate the resulting scores.
 
-The benchmark covers a fixed phrase and one recruitment setting. Device changes, other phrases, population coverage, and real-world authentication behavior require separate evidence. This coursework prototype addresses offline verification.
+## Limitations
+
+The benchmark covers one phrase and one recruitment setting. How verification would perform across different devices, phrases, and student populations remains open. Production security, real-world effectiveness, and usability with students remain unverified. User testing results are unavailable.

@@ -10,6 +10,9 @@ dataset:
   source: https://www.cs.cmu.edu/~keystroke/
   filename: DSL-StrongPasswordData.csv
   path: data/raw/DSL-StrongPasswordData.csv
+  sha256: b11d23538b1865fa6ecf4e8b78567caa312e9c1027604bb022fcc6ad7eaa7a33
+  timing_tolerance_seconds: 0.000150001
+  outlier_threshold_seconds: [2, 5]
   expected:
     rows: 20400
     subjects: 51

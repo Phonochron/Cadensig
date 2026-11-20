@@ -4,7 +4,7 @@ Use the CSV from the [official CMU Keystroke Dynamics Benchmark Dataset page](ht
 
 Expect 20,400 rows, 51 subjects, eight sessions per subject, and 50 repetitions per session. The table has three metadata columns (`subject`, `sessionIndex`, `rep`) and 31 numeric timing features across Hold (H), Down-Down (DD), and Up-Down (UD).
 
-In R2, record the source URL, download date, and local SHA-256. Use the hash to identify the exact file across runs. Check column names, numeric values, row and group counts, and uniqueness of each subject/session/repetition key before preparation. See the [dataset documentation](../docs/02_dataset_documentation.md) for schema and integrity details.
+Run `00_dataset_audit.ipynb` and then `01_data_preparation.ipynb` to regenerate the local audit and unscaled partitions. Both notebooks verify the source CSV against the SHA-256 in project configuration. Record the retrieval date for any manual download. See the [dataset documentation](../docs/02_dataset_documentation.md) for measured integrity results.
 
 | Directory | Contents |
 | --- | --- |

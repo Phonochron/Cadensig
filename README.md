@@ -18,7 +18,7 @@ The initial plan uses a subject-disjoint 35/8/8 train, validation, and test spli
 
 ## Dataset and setup
 
-The project uses the CMU Keystroke Dynamics Benchmark Dataset published by Kevin S. Killourhy and Roy A. Maxion. Follow the [local dataset instructions](data/README.md) to obtain and place the original CSV when starting R2. [Official CMU benchmark](https://www.cs.cmu.edu/~keystroke/).
+The project uses the CMU Keystroke Dynamics Benchmark Dataset published by Kevin S. Killourhy and Roy A. Maxion. Follow the [local dataset instructions](data/README.md) to place the original CSV before rerunning the R2 notebooks. [Official CMU benchmark](https://www.cs.cmu.edu/~keystroke/).
 
 Use Python 3.11 and the Python and Jupyter extensions for VS Code. From the repository root in PowerShell:
 
@@ -58,6 +58,6 @@ Select the `.venv` interpreter and notebook kernel in VS Code. Markdown notebook
 
 ## Status and limitations
 
-R1 establishes the repository foundation. Dataset validation and subject assignments are pending R2. Model implementation, measurements, and the application are future work.
+R1 established the repository foundation. R2 verified the dataset and froze the subject split. Run notebooks 00 and 01 to regenerate the local audit and unscaled partitions. Model implementation, performance measurements, and the application are future work.
 
 This prototype is for coursework and research. Its scope is a single fixed phrase and a controlled benchmark cohort. Generalization across devices, phrases, and populations and suitability for production authentication remain untested. The source-code license decision is pending.

@@ -14,6 +14,20 @@
 
 **Consequences:** Each notebook will load its own dependencies and persisted inputs. Shared settings live in config, and later changes to stage outputs must account for downstream consumers.
 
+## ADR 002 - Subject-disjoint, unscaled data preparation
+
+**Status** - Accepted and verified in R2.
+
+**Decision** - Split by subject, keep unscaled timing matrices in CSV order, and store metadata and outlier flags separately. Keep valid extreme and negative UD values. Fit the experiment-specific scaler on training data during R3.
+
+**Context** - The study evaluates unseen subjects and compares StandardScaler with RobustScaler on the same population.
+
+**Alternatives** - A row-level split, outlier removal, or scaling all partitions during preparation.
+
+**Rationale** - A subject split keeps identities out of other partitions. Retaining flagged rows preserves the evaluation population. Training-only scaler fitting keeps held-out observations out of preprocessing statistics.
+
+**Consequences** - Later notebooks read the frozen split and unscaled files. Each run must fit, reuse, and retain its scaler with the model artifact.
+
 ## Template
 
 - **Decision** — State the chosen approach.

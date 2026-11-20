@@ -1,10 +1,95 @@
 {
-  "status": "pending_r2",
+  "status": "verified",
   "strategy": "subject-disjoint",
   "seed": 42,
   "subject_overlap_allowed": false,
-  "target_subject_counts": { "train": 35, "validation": 8, "test": 8 },
-  "subjects": { "train": [], "validation": [], "test": [] },
-  "enrollment_sessions": [1, 2, 3, 4],
-  "verification_sessions": [5, 6, 7, 8]
+  "target_subject_counts": {
+    "train": 35,
+    "validation": 8,
+    "test": 8
+  },
+  "subjects": {
+    "train": [
+      "s033",
+      "s011",
+      "s053",
+      "s044",
+      "s057",
+      "s022",
+      "s008",
+      "s055",
+      "s040",
+      "s029",
+      "s046",
+      "s035",
+      "s026",
+      "s024",
+      "s030",
+      "s043",
+      "s052",
+      "s048",
+      "s007",
+      "s031",
+      "s037",
+      "s032",
+      "s047",
+      "s013",
+      "s054",
+      "s027",
+      "s034",
+      "s049",
+      "s021",
+      "s050",
+      "s038",
+      "s020",
+      "s005",
+      "s036",
+      "s015"
+    ],
+    "validation": [
+      "s051",
+      "s010",
+      "s016",
+      "s028",
+      "s025",
+      "s041",
+      "s002",
+      "s017"
+    ],
+    "test": [
+      "s019",
+      "s056",
+      "s004",
+      "s042",
+      "s039",
+      "s003",
+      "s018",
+      "s012"
+    ]
+  },
+  "enrollment_sessions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verification_sessions": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "version": 1,
+  "dataset_sha256": "b11d23538b1865fa6ecf4e8b78567caa312e9c1027604bb022fcc6ad7eaa7a33",
+  "algorithm": "numpy.random.default_rng(seed).permutation(sorted(unique_subject_ids))",
+  "subject_counts": {
+    "train": 35,
+    "validation": 8,
+    "test": 8
+  },
+  "observation_counts": {
+    "train": 14000,
+    "validation": 3200,
+    "test": 3200
+  }
 }

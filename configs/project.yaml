@@ -1,0 +1,37 @@
+project:
+  name: Cadensig
+  course: COMP6826001 Deep Learning
+  institution: BINUS University
+  academic_year: "2026/2027"
+  task: Fixed-phrase genuine-versus-impostor identity verification
+
+dataset:
+  name: CMU Keystroke Dynamics Benchmark Dataset
+  source: https://www.cs.cmu.edu/~keystroke/
+  filename: DSL-StrongPasswordData.csv
+  path: data/raw/DSL-StrongPasswordData.csv
+  expected:
+    rows: 20400
+    subjects: 51
+    sessions_per_subject: 8
+    repetitions_per_session: 50
+    metadata_columns: [subject, sessionIndex, rep]
+    numeric_timing_features: 31
+    timing_groups: [H, DD, UD]
+
+default_seed: 42
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  models: artifacts/models
+  metrics: artifacts/metrics
+  figures: artifacts/figures
+  report_figures: reports/figures
+
+protocol:
+  split_strategy: subject-disjoint
+  split_manifest: configs/split_manifest.json
+  enrollment: Build an identity reference from earlier sessions.
+  verification: Score later-session probes against a claimed identity.
+  threshold_selection: validation

@@ -1,0 +1,30 @@
+status: planned
+project_config: configs/project.yaml
+
+# Shared settings are proposals. Null fields await definition.
+shared:
+  model:
+    architecture: Siamese MLP
+    encoder: shared
+    hidden_dims: null
+    embedding_dim: null
+  training:
+    batch_size: null
+    epochs: null
+    learning_rate: null
+    optimizer: null
+    loss: null
+
+experiments:
+  B0:
+    purpose: Baseline
+    scaler: StandardScaler
+    dropout: 0.0
+  E1:
+    purpose: Scaling experiment
+    scaler: RobustScaler
+    dropout: 0.0
+  E2:
+    purpose: Regularization experiment
+    scaler: StandardScaler
+    dropout: 0.25

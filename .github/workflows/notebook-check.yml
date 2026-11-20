@@ -1,0 +1,67 @@
+name: Notebook structure
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m pip install nbformat
+      - name: Check required paths and notebook format
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          import nbformat
+
+          required_files = """
+          README.md
+          CHANGELOG.md
+          .gitignore
+          requirements.txt
+          .github/workflows/notebook-check.yml
+          .vscode/settings.json
+          configs/project.yaml
+          configs/experiments.yaml
+          configs/split_manifest.json
+          data/README.md
+          notebooks/00_dataset_audit.ipynb
+          notebooks/01_data_preparation.ipynb
+          notebooks/02_baseline_model.ipynb
+          notebooks/03_scaling_experiment.ipynb
+          notebooks/04_regularization_experiment.ipynb
+          notebooks/05_model_evaluation.ipynb
+          notebooks/06_error_analysis.ipynb
+          notebooks/99_quality_checks.ipynb
+          docs/01_problem_definition.md
+          docs/02_dataset_documentation.md
+          docs/03_experiment_protocol.md
+          docs/04_technical_decisions.md
+          docs/05_ai_usage_log.md
+          docs/06_maintenance.md
+          app/README.md
+          """.split()
+          required_dirs = """
+          data/raw data/interim data/processed
+          artifacts/models artifacts/metrics artifacts/figures reports/figures
+          """.split()
+
+          missing = [path for path in required_files if not Path(path).is_file()]
+          missing += [path for path in required_dirs if not Path(path).is_dir()]
+          if missing:
+              raise SystemExit("Missing required paths: " + ", ".join(missing))
+
+          for path in sorted(Path("notebooks").glob("*.ipynb")):
+              notebook = nbformat.read(path, as_version=nbformat.NO_CONVERT)
+              if notebook.nbformat != 4:
+                  raise SystemExit(f"{path}: expected notebook format 4")
+              nbformat.validate(notebook)
+              print(f"Valid notebook: {path}")
+          PY

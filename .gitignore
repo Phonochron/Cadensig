@@ -1,0 +1,38 @@
+# Local data and generated research artifacts
+/data/raw/*
+/data/interim/*
+/data/processed/*
+/artifacts/models/*
+/artifacts/metrics/*
+/artifacts/figures/*
+!.gitkeep
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Notebook and Python scratch files
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+*.tmp.ipynb
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environments and secrets
+.venv/
+venv/
+.conda/
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+*.key
+
+# Machine-specific files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*~

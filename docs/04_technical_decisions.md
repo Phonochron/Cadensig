@@ -44,6 +44,24 @@
 
 **Known limitations** - The architecture, margin, and sampling balance are initial choices. Repeated probes are dependent, the validation set contains eight people, and the benchmark uses one controlled phrase. B0 does not establish superiority over simpler verification methods.
 
+## ADR 004 - Controlled preprocessing and regularization experiments
+
+**Status** - E1 and E2 implemented and validated in R4.
+
+**Context** - Compare scaler choice and hidden-layer dropout under the frozen B0 verification protocol.
+
+**Hypotheses** - Median and IQR scaling may change sensitivity to extreme values. Hidden-layer dropout may reduce the diagnostic train/validation gap.
+
+**Alternatives** - Change both factors together or sweep scaler and dropout settings. A combined change would obscure which factor drove the result. A sweep would require a separate selection protocol.
+
+**Controls** - Change only the scaler in E1 and only dropout in E2. Keep the initialization rule, pair indices, loss, optimizer, training budget, trial identities, and validation selection rules fixed. Reuse the named, hash-checked B0 definitions. Keep the executable experiment entry points in independent notebooks.
+
+**Consequences** - Save each variant separately with its fitted scaler, checkpoint, and trial records. Use the same measurements for comparison and verify persisted inference independently.
+
+**Reproduction check** - Require equal initial-weight hashes when recorded environments match. Record environment and numerical differences when they differ. Reject disagreements in frozen data, resolved training settings, pair indices, trial identities, or validation policies in either case. Cross-environment reproductions use separate run IDs.
+
+**Limitations** - One seed and eight validation subjects support an exploratory comparison. Shared validation selection makes held-out evaluation a separate stage.
+
 ## Template
 
 - **Decision** — State the chosen approach.

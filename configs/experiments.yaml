@@ -34,12 +34,12 @@ experiments:
     scaler: StandardScaler
     dropout: 0.0
   E1:
-    status: planned
+    status: completed_validated
     purpose: Scaling experiment
     scaler: RobustScaler
     dropout: 0.0
   E2:
-    status: planned
+    status: completed_validated
     purpose: Regularization experiment
     scaler: StandardScaler
     dropout: 0.25

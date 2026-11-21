@@ -34,6 +34,49 @@ Training loss decreased from 0.2861 to 0.1220. After epoch 10, validation pair l
 
 The full run used Python 3.11.17 and PyTorch 2.11.0+cu128 on an NVIDIA GeForce RTX 4060 Laptop GPU. A fresh-kernel CUDA repetition from the notebooks directory produced identical validation scores, best epoch, and threshold. A separate one-epoch CPU smoke test verified the CPU path and artifact reload. The run record stores the resolved settings and dependency versions.
 
+## Controlled experiments (R4)
+
+E1 replaces StandardScaler with RobustScaler (median centering, IQR from the 25th to 75th percentiles, unit variance disabled). E2 retains StandardScaler and sets dropout to 0.25 after each hidden ReLU. Both scalers fit the 14,000 training rows only. All original observations are retained. Centering can change the sign of a scaled feature.
+
+Both notebooks reuse named functions and the encoder definition from the hash-verified B0 notebook. They never execute its top-level code. The explicit training loop and artifact workflow appear in each experiment notebook to support independent execution. Resolved shared settings, initialization, the sampled indices for each epoch, fixed diagnostic pairs, and all 12,800 validation trial identities match the B0 protocol. Checkpoint selection and the balanced-error threshold use validation only.
+
+### Matched-seed results
+
+| Validation metric | B0 | E1 | E2 | E1 - B0 | E2 - B0 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enrollment ROC-AUC | 0.949529 | 0.932131 | 0.885843 | -0.017398 | -0.063687 |
+| Estimated EER | 10.87% | 14.00% | 19.24% | +3.13 pp | +8.37 pp |
+| FAR | 14.83% | 17.73% | 22.88% | +2.90 pp | +8.04 pp |
+| FRR | 5.69% | 7.44% | 13.31% | +1.75 pp | +7.62 pp |
+| Balanced error | 10.26% | 12.58% | 18.09% | +2.33 pp | +7.83 pp |
+| Cosine threshold | 0.637449 | 0.640044 | 0.816927 | +0.002596 | +0.179478 |
+| Best epoch | 10 | 9 | 2 | -1 | -8 |
+| Epochs executed | 15 | 14 | 7 | -1 | -8 |
+| Training and validation time (s) | 9.55 | 6.77 | 2.84 | -2.78 | -6.70 |
+
+The difference columns report each variant minus B0. Higher AUC and lower error are desirable. EER is the same discrete ROC approximation used for B0. FAR and FRR use each run's selected threshold. The 1,600 genuine and 11,200 impostor comparisons come from the same eight validation subjects. All runs used Python 3.11.17 and PyTorch 2.11.0+cu128 on the same RTX 4060 Laptop GPU. Durations include the per-epoch validation and reflect different early-stopped epoch counts.
+
+**E1** - The median of the maximum absolute scaled entries on 165 training rows flagged above 2 seconds rose from 8.97 with StandardScaler to 13.53 with RobustScaler. This is consistent with an IQR scale that leaves some extreme values farther from the center in scaled units. Validation pair loss at the selected epoch rose from 0.2126 to 0.2341, despite lower training loss. The median genuine score fell from 0.8630 to 0.8457 and the median impostor score rose from 0.2521 to 0.2705. On the five flagged validation probes, B0 rejected one genuine comparison and E1 rejected zero. Both accepted four of 35 impostor comparisons. This small subgroup and the worse overall validation metrics provide insufficient evidence that RobustScaler improves robustness.
+
+**E2** - Dropout raised the optimization loss at the selected checkpoint (0.2798 versus 0.1418 for B0). Validation pair loss was 0.2159 versus 0.2126. The fixed-pair loss gap (validation minus train, measured with dropout disabled) narrowed from 0.0744 to -0.0205 at the respective checkpoints. The checkpoints occur at different epochs. Both genuine and impostor median scores rose, and validation enrollment AUC declined. The smaller loss gap did not translate into better operational verification in this run.
+
+B0 had the highest validation AUC and lowest balanced error in this comparison. The same eight subjects informed checkpoint selection, threshold selection, and comparison. These single-seed observations leave final comparative performance open for R5. The test partition was excluded from R4. Local artifacts include both checkpoints and scalers, history and validation trial CSVs, a comparison table, and figures. Status metadata was updated after verification.
+
+### Reproducing R4 across environments
+
+The original comparison rejected any initial-weight hash difference between runs. The revised gate always checks the dataset and R2 input hashes, frozen subject split, feature order, shared training settings, variant settings, fixed diagnostics, overlapping epoch pair indices, validation trial identities, and checkpoint and threshold rules.
+
+Matching recorded environments require matching initial-weight hashes. A same-variant rerun in that environment must also match saved validation scores within an absolute tolerance of 1e-6, threshold decisions, and checkpoint selection. With different environments, the report records the changed environment fields and both initialization hashes. It also records the numerical differences against the original run of the same variant. Reloaded checkpoint and scaler decisions must still match within each run. The StandardScaler comparison with B0 allows a tolerance of 1e-12 for float64 rounding across environments.
+
+Both notebooks ran independently in fresh CPU kernels, with four CPU threads and the same Python and PyTorch versions as the original CUDA runs. Initial-weight hashes matched on this hardware. A targeted test with altered version metadata and a mismatched initialization hash checked the cross-environment branch. It also verified that protocol mismatches and a same-environment initialization mismatch are rejected.
+
+| Variant | CUDA run | CPU reproduction | CUDA ROC-AUC | CPU ROC-AUC | Delta ROC-AUC | CPU FAR | CPU FRR | CPU estimated EER | Changed decisions |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1 | `E1_seed42` | `E1_seed42_02` | 0.932131 | 0.933100 | +0.000969 | 17.54% | 7.06% | 13.62% | 92 of 12,800 |
+| E2 | `E2_seed42` | `E2_seed42_02` | 0.885843 | 0.888240 | +0.002398 | 24.43% | 12.12% | 19.06% | 319 of 12,800 |
+
+Changed decisions compare each run at its own validation-selected threshold. Reload reproduced all decisions within each CPU run. CPU reproductions have separate run IDs and the CUDA runs remain the reference results. Additional PyTorch releases were not executed.
+
 ## Evaluation
 
 | Metric | Interpretation |

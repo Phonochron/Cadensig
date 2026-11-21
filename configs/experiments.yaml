@@ -1,30 +1,45 @@
-status: planned
 project_config: configs/project.yaml
 
-# Shared settings are proposals. Null fields await definition.
+# Initial B0 choices fixed before running the baseline.
 shared:
   model:
     architecture: Siamese MLP
     encoder: shared
-    hidden_dims: null
-    embedding_dim: null
+    input_dim: 31
+    hidden_dims: [64, 32]
+    embedding_dim: 16
+    activation: ReLU
+    normalize_embeddings: true
   training:
-    batch_size: null
-    epochs: null
-    learning_rate: null
-    optimizer: null
-    loss: null
+    optimizer: AdamW
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    batch_size: 512
+    max_epochs: 25
+    early_stopping_patience: 5
+    seed: 42
+  pair_sampling:
+    positive_pairs_per_epoch: 8192
+    negative_pairs_per_epoch: 8192
+    positive_cross_session: true
+    diagnostic_pairs_per_class: 4096
+  loss:
+    name: CosineEmbeddingLoss
+    margin: 0.2
 
 experiments:
   B0:
+    status: completed_validated
     purpose: Baseline
     scaler: StandardScaler
     dropout: 0.0
   E1:
+    status: planned
     purpose: Scaling experiment
     scaler: RobustScaler
     dropout: 0.0
   E2:
+    status: planned
     purpose: Regularization experiment
     scaler: StandardScaler
     dropout: 0.25

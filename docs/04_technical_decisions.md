@@ -28,6 +28,22 @@
 
 **Consequences** - Later notebooks read the frozen split and unscaled files. Each run must fit, reuse, and retain its scaler with the model artifact.
 
+## ADR 003 - Siamese MLP metric learning baseline
+
+**Status** - Implemented and validated for B0 in R3.
+
+**Context** - Cadensig verifies claims for subjects absent from encoder training.
+
+**Decision** - Train a shared MLP on genuine and impostor pairs with normalized embeddings and cosine embedding loss. Use enrollment references and cosine scores for verification.
+
+**Alternatives** - A fixed 51-class identity classifier or a distance-based verifier over hand-designed features.
+
+**Rationale** - Metric learning scores similarity to an enrollment reference, so a newly enrolled subject need not have a class in the training set. A fixed 51-class head would use a different, closed-set task and would require labels for the held-out identities.
+
+**Consequences** - Compare variants using the same disjoint split, sampling protocol, and validation operating-point rule. Store the training-fitted scaler alongside the selected encoder.
+
+**Known limitations** - The architecture, margin, and sampling balance are initial choices. Repeated probes are dependent, the validation set contains eight people, and the benchmark uses one controlled phrase. B0 does not establish superiority over simpler verification methods.
+
 ## Template
 
 - **Decision** — State the chosen approach.

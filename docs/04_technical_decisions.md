@@ -62,6 +62,22 @@
 
 **Limitations** - One seed and eight validation subjects support an exploratory comparison. Shared validation selection makes held-out evaluation a separate stage.
 
+## ADR 005 - Preselected model and locked final test evaluation
+
+**Status** - Pre-test checks passed in fresh CUDA and CPU kernels. Test access awaits a student-reviewed lock, source, and split commit.
+
+**Context** - R5 assesses trained encoders on eight identities held out from training and validation.
+
+**Decision** - Preselect B0 and retain E1 and E2 as secondary comparisons. Freeze the three original checkpoints, scalers, thresholds, splits, and analysis plan in the evaluation lock.
+
+**Rationale** - B0 led the original validation comparison under both enrollment ROC-AUC and balanced error. The original runs depend on the exact CRLF split bytes, so a path-specific Git attribute preserves the manifest. Lock v2 pins the normalized executable cell sources in Git and in the working notebook. Device arithmetic caused small CPU score differences and one E2 decision change at the threshold. The replay applies a bounded cross-environment policy and records the differences while retaining strict identity, artifact, and threshold checks. See the [pre-test protocol](03_experiment_protocol.md#pre-test-integrity).
+
+**Alternatives** - Recalibrating on test or selecting whichever model leads the test table would use the holdout for model development.
+
+**Consequences** - Compare all three models on identical trials. Error analysis consumes saved decisions and inherited timing flags. Publish only complete local runs, with hashes tying each run to the lock.
+
+**Risks and limitations** - Small cohorts, shared references, one historical fixed phrase, and a single validation threshold per model constrain interpretation. Reproducible offline measurements do not establish application latency, security, or usability.
+
 ## Template
 
 - **Decision** — State the chosen approach.

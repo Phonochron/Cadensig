@@ -1,0 +1,267 @@
+{
+  "protocol_version": 2,
+  "dataset_sha256": "b11d23538b1865fa6ecf4e8b78567caa312e9c1027604bb022fcc6ad7eaa7a33",
+  "split_manifest": {
+    "path": "configs/split_manifest.json",
+    "sha256": "989578417a58b987787ea2e3ad3e24723f4c7cf9404ddf38a8a5b87951920790",
+    "version": 1
+  },
+  "preparation_manifest": {
+    "path": "data/processed/preparation_manifest.json",
+    "sha256": "83115410c7ac796b88e38127ecfb7d62a41e996daa41b3d99808aa4e4febbb98"
+  },
+  "feature_names": [
+    "H.period",
+    "DD.period.t",
+    "UD.period.t",
+    "H.t",
+    "DD.t.i",
+    "UD.t.i",
+    "H.i",
+    "DD.i.e",
+    "UD.i.e",
+    "H.e",
+    "DD.e.five",
+    "UD.e.five",
+    "H.five",
+    "DD.five.Shift.r",
+    "UD.five.Shift.r",
+    "H.Shift.r",
+    "DD.Shift.r.o",
+    "UD.Shift.r.o",
+    "H.o",
+    "DD.o.a",
+    "UD.o.a",
+    "H.a",
+    "DD.a.n",
+    "UD.a.n",
+    "H.n",
+    "DD.n.l",
+    "UD.n.l",
+    "H.l",
+    "DD.l.Return",
+    "UD.l.Return",
+    "H.Return"
+  ],
+  "primary_model": "B0_seed42",
+  "primary_selection_reason": "Highest operational validation ROC-AUC and lowest validation balanced error among the original runs.",
+  "secondary_models": [
+    "E1_seed42",
+    "E2_seed42"
+  ],
+  "models": {
+    "B0": {
+      "run_id": "B0_seed42",
+      "architecture": {
+        "architecture": "Siamese MLP",
+        "encoder": "shared",
+        "input_dim": 31,
+        "hidden_dims": [
+          64,
+          32
+        ],
+        "embedding_dim": 16,
+        "activation": "ReLU",
+        "normalize_embeddings": true
+      },
+      "scaler": "StandardScaler",
+      "dropout": 0.0,
+      "best_epoch": 10,
+      "validation_threshold": 0.6374485492706299,
+      "files": {
+        "checkpoint": {
+          "path": "artifacts/models/B0_seed42/best.pt",
+          "sha256": "b230dc53c967b67df07be254a2ed7e223dae3a162eb87fb76b0e7308cb663331"
+        },
+        "scaler": {
+          "path": "artifacts/models/B0_seed42/scaler.json",
+          "sha256": "7a42afaaa2daad5bf47647785a8a1a13a262bc895259a65760800461454bb32f"
+        },
+        "config": {
+          "path": "artifacts/metrics/B0_seed42/config.json",
+          "sha256": "eeb15ad39a79024ee507d6d1d83d0fe151357bd0d741edbad62ada8a40586a04"
+        },
+        "validation": {
+          "path": "artifacts/metrics/B0_seed42/validation.json",
+          "sha256": "81d0ad6e158b4dc4ae24c12ab52b3a01350fc3d42dc59a67775ada1c8ff9d563"
+        },
+        "trials": {
+          "path": "artifacts/metrics/B0_seed42/validation_trials.csv",
+          "sha256": "7651f3ff5da1a63bd4a0567e7b30e71889c8ce613f3c5b562d6161ba1c1ed068"
+        }
+      }
+    },
+    "E1": {
+      "run_id": "E1_seed42",
+      "architecture": {
+        "architecture": "Siamese MLP",
+        "encoder": "shared",
+        "input_dim": 31,
+        "hidden_dims": [
+          64,
+          32
+        ],
+        "embedding_dim": 16,
+        "activation": "ReLU",
+        "normalize_embeddings": true
+      },
+      "scaler": "RobustScaler",
+      "dropout": 0.0,
+      "best_epoch": 9,
+      "validation_threshold": 0.6400443911552429,
+      "files": {
+        "checkpoint": {
+          "path": "artifacts/models/E1_seed42/best.pt",
+          "sha256": "56a284fe4b631ee2bd571d6608343b11f6d8382381eb669239330e03da3c4db6"
+        },
+        "scaler": {
+          "path": "artifacts/models/E1_seed42/scaler.json",
+          "sha256": "6b39936db9e87d1140d8a9aba8f94dce54174ff5091af2feb4cd848320c02974"
+        },
+        "config": {
+          "path": "artifacts/metrics/E1_seed42/config.json",
+          "sha256": "6ae96af870ec31f4f1a3b63d9471152821a4a57642f3c935bbbc3e22f1234d2b"
+        },
+        "validation": {
+          "path": "artifacts/metrics/E1_seed42/validation.json",
+          "sha256": "a1d91a67e2b817b3b5f5f83ae74ef4fdb6b815da9e3868257faddeaf0577ec7e"
+        },
+        "trials": {
+          "path": "artifacts/metrics/E1_seed42/validation_trials.csv",
+          "sha256": "b0c0fb9e6fe000f749a355ae9bba95c2dba54c027eaea99da500e3ed1cf1215b"
+        }
+      }
+    },
+    "E2": {
+      "run_id": "E2_seed42",
+      "architecture": {
+        "architecture": "Siamese MLP",
+        "encoder": "shared",
+        "input_dim": 31,
+        "hidden_dims": [
+          64,
+          32
+        ],
+        "embedding_dim": 16,
+        "activation": "ReLU",
+        "normalize_embeddings": true
+      },
+      "scaler": "StandardScaler",
+      "dropout": 0.25,
+      "best_epoch": 2,
+      "validation_threshold": 0.8169265985488892,
+      "files": {
+        "checkpoint": {
+          "path": "artifacts/models/E2_seed42/best.pt",
+          "sha256": "170dbf7fc9e311a677317f0bc421ffe3ab0594e2f20bd8049a1d9bd55ec461e2"
+        },
+        "scaler": {
+          "path": "artifacts/models/E2_seed42/scaler.json",
+          "sha256": "7a42afaaa2daad5bf47647785a8a1a13a262bc895259a65760800461454bb32f"
+        },
+        "config": {
+          "path": "artifacts/metrics/E2_seed42/config.json",
+          "sha256": "ede7af5b9bd4b47eb492b901d5192bf793601572c17187d64ed908f7cd9d325f"
+        },
+        "validation": {
+          "path": "artifacts/metrics/E2_seed42/validation.json",
+          "sha256": "0a2374839d5a00247ad720df9c11d14a709a51df48025dc052fc4a9be020c6cd"
+        },
+        "trials": {
+          "path": "artifacts/metrics/E2_seed42/validation_trials.csv",
+          "sha256": "93e7411503f23f0a5144ed46bee50208a27c9675738d7f8256a94437659dc7f5"
+        }
+      }
+    }
+  },
+  "enrollment_sessions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verification_sessions": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "observations_per_subject_per_window": 200,
+  "enrollment_reference": "L2-normalized mean of 200 individually L2-normalized embeddings.",
+  "trials": {
+    "construction": "Score every later-session probe against every reference in the same held-out partition.",
+    "ordering": "Original probe row order, then claimed subjects in lexical order.",
+    "labels": {
+      "genuine": 1,
+      "impostor": 0
+    },
+    "genuine_rule": "Probe subject equals claimed subject.",
+    "decision_rule": "Cosine similarity >= the model's exact validation threshold.",
+    "expected_per_model": {
+      "genuine": 1600,
+      "impostor": 11200,
+      "total": 12800
+    }
+  },
+  "primary_metrics": [
+    "false_acceptance_rate",
+    "false_rejection_rate"
+  ],
+  "secondary_metrics": [
+    "roc_auc_continuous",
+    "descriptive_discrete_eer",
+    "balanced_error",
+    "balanced_accuracy",
+    "true_acceptance_rate",
+    "true_rejection_rate",
+    "confusion_counts",
+    "near_threshold_count"
+  ],
+  "eer_policy": "Mean FAR and FRR at the closest discrete ROC point; higher threshold on ties; descriptive only.",
+  "near_threshold": {
+    "epsilon": 1e-06,
+    "perturbation": "Add and subtract epsilon to scores for numerical sensitivity only."
+  },
+  "error_analysis": [
+    "claimed and probe identities",
+    "verification sessions",
+    "subject and session",
+    "existing extreme timing flags",
+    "error overlap",
+    "distance to frozen threshold",
+    "near-threshold sensitivity"
+  ],
+  "uncertainty": {
+    "unit": "probe_subject",
+    "replicates": 2000,
+    "seed": 42,
+    "interval": "percentile 95%",
+    "metrics": [
+      "roc_auc",
+      "far",
+      "frr",
+      "balanced_error"
+    ]
+  },
+  "test_use": {
+    "path": "data/processed/test_unscaled.npz",
+    "reviewed_and_committed_lock_required": true,
+    "validation_replay_required": true,
+    "restrictions": [
+      "Final evaluation only",
+      "No training, scaler fitting, checkpoint selection, threshold tuning or model reselection"
+    ],
+    "committed_evaluation_code_required": true
+  },
+  "evaluation_code": {
+    "path": "notebooks/05_model_evaluation.ipynb",
+    "sha256": "16894a5f5df6e0ae4d4a27c2e56418830ab6f25c274fcc81b9033397508f3546",
+    "normalization": "Ordered code-cell sources, normalize CRLF/CR to LF, drop terminal newlines, compact JSON UTF-8."
+  },
+  "validation_replay_policy": {
+    "score_atol": 1e-06,
+    "same_environment_metric_atol": 1e-12,
+    "cross_environment_auc_atol": 1e-05,
+    "cross_environment_max_borderline_decisions": 1
+  }
+}

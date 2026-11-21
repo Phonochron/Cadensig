@@ -14,6 +14,8 @@
 
 - R4 controlled E1 scaling and E2 dropout experiments with independently verified checkpoints, scalers, and a validation-only comparison.
 
+- R5 evaluation lock and inference-only evaluation and error-analysis notebooks. Pre-test checks verified exact split bytes, the executable code fingerprint, and fresh CUDA and CPU validation replays for all three original runs. The CPU replay recorded one E2 threshold decision change. Test evaluation awaits student review and commit.
+
 ### Changed
 
 - Verified and recorded the deterministic 35/8/8 subject split. Data preparation regenerates unscaled feature matrices with separate metadata and outlier flags.

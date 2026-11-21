@@ -77,6 +77,40 @@ Both notebooks ran independently in fresh CPU kernels, with four CPU threads and
 
 Changed decisions compare each run at its own validation-selected threshold. Reload reproduced all decisions within each CPU run. CPU reproductions have separate run IDs and the CUDA runs remain the reference results. Additional PyTorch releases were not executed.
 
+## Locked final evaluation (R5)
+
+B0 is the primary model because it had the highest operational validation ROC-AUC and lowest validation balanced error among the original runs. E1 and E2 are predefined secondary comparisons. This decision precedes test access. Review and commit the [evaluation lock](../configs/evaluation_lock.json) with the [evaluation notebook](../notebooks/05_model_evaluation.ipynb) and exact split manifest bytes before scoring the test partition.
+
+| Role | Original run | Frozen threshold |
+| --- | --- | ---: |
+| Primary | `B0_seed42` | 0.6374485492706299 |
+| Secondary | `E1_seed42` | 0.6400443911552429 |
+| Secondary | `E2_seed42` | 0.8169265985488892 |
+
+At test time, restore the locked checkpoint and training-fitted scaler for each model. Average and normalize the 200 enrollment embeddings from sessions 1-4 for each identity. Compare the 1,600 later-session probes against all eight claimed references. Per model, the same trial population contains 1,600 genuine and 11,200 impostor comparisons. Accept when cosine similarity meets or exceeds that model's frozen threshold. Report FAR and FRR as the primary operating metrics. Test EER is a separate descriptive ROC statistic.
+
+Resample the eight probe-subject clusters 2,000 times with seed 42 for exploratory percentile intervals. These intervals preserve repeated probes within a cluster and do not fully capture dependence through shared reference profiles. Analyze errors from stored decisions by claim, probe, session, existing timing flags, and proximity to the frozen threshold. Keep trial-level outputs local.
+
+### Pre-test integrity
+
+The three original training records and the evaluation lock identify the same 1,577-byte CRLF split manifest (SHA-256 `989578417a58b987787ea2e3ad3e24723f4c7cf9404ddf38a8a5b87951920790`). The R4 Git blob had LF endings and identical JSON content. Stage `.gitattributes` before running `git add --renormalize -- configs/split_manifest.json`. Verify the exact SHA-256 of the Git blob after staging and again after committing. The attribute preserves the validated bytes across checkout settings.
+
+Lock version 2 hashes the ordered executable cell sources. It normalizes line endings and trailing newlines in each cell and ignores notebook outputs, Markdown, and kernel metadata. The test gate verifies the executable digest at `HEAD` and in the working file, checks the committed lock and exact manifest bytes, and requires a successful validation replay. Any executable revision requires a documented student review and revised lock before first test access.
+
+Dataset identity, split identity, feature order, original artifact hashes, reference and trial construction, and model thresholds are strict in every environment. The original scores must still reproduce their saved metrics within `1e-12`. In a matching recorded environment, replay allows a maximum absolute score drift of `1e-6`, metric drift of `1e-12`, and zero decision changes. Across environments, the score cap remains `1e-6`, absolute ROC-AUC drift must be at most `1e-5`, and at most one of 12,800 decisions per model may change. Both scores of any changed decision must be within `1e-6` of the frozen threshold. The replay logs environment differences, score and metric deltas, and changed trial decisions.
+
+Fresh CUDA replay matched all 12,800 validation scores and all decisions for each model, with zero metric deltas. Fresh CPU replay in the same software environment met the cross-environment limits.
+
+| Model | CPU max absolute score drift | CPU ROC-AUC delta | Changed decisions |
+| --- | ---: | ---: | ---: |
+| B0 | 3.5762786865234375e-7 | +2.790178577072311e-8 | 0 |
+| E1 | 3.5762786865234375e-7 | 0 | 0 |
+| E2 | 2.980232238769531e-7 | 0 | 1 |
+
+E2's changed genuine trial was `s016`, session 7, repetition 46. The reference score equaled the frozen threshold of `0.8169265985488892` and the CPU score was `0.8169264793395996`. E2 had one additional false rejection, delta FRR `+0.0006250000000000144` and delta balanced error `+0.0003125000000000211`. All FAR deltas were zero. B0 and E1 had zero FRR and balanced error deltas.
+
+The pre-test run blocked all opens of the test NPZ. The current Git state failed the uncommitted-lock gate as intended. Synthetic snapshots rejected changes to executable logic and to committed split bytes, and accepted incidental kernel metadata changes. Test access awaits student review and commit. Final test metrics remain pending. This historical fixed-phrase benchmark evaluates a supplementary behavioral signal.
+
 ## Evaluation
 
 | Metric | Interpretation |

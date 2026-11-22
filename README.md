@@ -27,13 +27,13 @@ py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Select the `.venv` interpreter and notebook kernel in VS Code. Markdown notebooks can be viewed before installing research dependencies. Dependency resolution and version locking are pending.
+Select the `.venv` interpreter and notebook kernel in VS Code. The [R5 maintenance instructions](docs/06_maintenance.md#verify-the-final-r5-evaluation) list the recorded evaluation environment and the local artifacts needed for an exact replay.
 
 ## Repository
 
 | Path | Purpose |
 | --- | --- |
-| `configs/` | Project settings, experiment variants, and split manifest |
+| `configs/` | Project settings, experiment variants, split manifest, and evaluation lock |
 | `data/` | Dataset documentation and local raw, interim, and processed data |
 | `notebooks/` | Research workflow and quality-check plan |
 | `artifacts/` | Local models, metrics, and generated figures |
@@ -58,6 +58,6 @@ Select the `.venv` interpreter and notebook kernel in VS Code. Markdown notebook
 
 ## Status and limitations
 
-R1 established the repository foundation. R2 verified the dataset and froze the subject split. Run notebooks 00 and 01 to regenerate the local audit and unscaled partitions. R3 trained and validated the B0 Siamese MLP baseline. Run notebook 02 with a Python environment that has PyTorch to regenerate its local checkpoint and validation diagnostics. R4 ran the controlled E1 scaling and E2 dropout experiments against B0. Run notebooks 03 and 04 with the verified local B0 artifacts to reproduce the validation comparison. Final test evaluation and the application are future work.
+R1–R4 established the repository, verified the dataset and subject split, trained the B0 baseline, and compared scaling (E1) and dropout (E2) on validation. R5 completed the frozen test evaluation and error analysis. On eight held-out subjects, the validation-selected B0 achieved ROC-AUC 0.9530, FAR 14.21%, and FRR 8.06% at its frozen threshold. The [final R5 results](docs/03_experiment_protocol.md#final-test-results) include the comparison, uncertainty intervals, and error analysis. The application remains future work.
 
 This prototype is for coursework and research. Its scope is a single fixed phrase and a controlled benchmark cohort. Generalization across devices, phrases, and populations and suitability for production authentication remain untested. The source-code license decision is pending.

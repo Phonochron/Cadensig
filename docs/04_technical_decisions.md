@@ -64,7 +64,7 @@
 
 ## ADR 005 - Preselected model and locked final test evaluation
 
-**Status** - Pre-test checks passed in fresh CUDA and CPU kernels. Test access awaits a student-reviewed lock, source, and split commit.
+**Status** - The frozen protocol was executed from commit `5a29d20`. Final test results and error analysis were independently checked. Student review of the final report remains pending.
 
 **Context** - R5 assesses trained encoders on eight identities held out from training and validation.
 
@@ -74,7 +74,7 @@
 
 **Alternatives** - Recalibrating on test or selecting whichever model leads the test table would use the holdout for model development.
 
-**Consequences** - Compare all three models on identical trials. Error analysis consumes saved decisions and inherited timing flags. Publish only complete local runs, with hashes tying each run to the lock.
+**Consequences** - The three models used identical held-out trials, and error analysis used saved decisions and inherited timing flags. B0 remained the preselected primary model. It recorded 14.21% FAR and 8.06% FRR at its frozen threshold. The [final R5 results](03_experiment_protocol.md#final-test-results) support a controlled research demo. Operational authentication readiness remains unverified.
 
 **Risks and limitations** - Small cohorts, shared references, one historical fixed phrase, and a single validation threshold per model constrain interpretation. Reproducible offline measurements do not establish application latency, security, or usability.
 

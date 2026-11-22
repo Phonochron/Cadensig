@@ -109,7 +109,51 @@ Fresh CUDA replay matched all 12,800 validation scores and all decisions for eac
 
 E2's changed genuine trial was `s016`, session 7, repetition 46. The reference score equaled the frozen threshold of `0.8169265985488892` and the CPU score was `0.8169264793395996`. E2 had one additional false rejection, delta FRR `+0.0006250000000000144` and delta balanced error `+0.0003125000000000211`. All FAR deltas were zero. B0 and E1 had zero FRR and balanced error deltas.
 
-The pre-test run blocked all opens of the test NPZ. The current Git state failed the uncommitted-lock gate as intended. Synthetic snapshots rejected changes to executable logic and to committed split bytes, and accepted incidental kernel metadata changes. Test access awaits student review and commit. Final test metrics remain pending. This historical fixed-phrase benchmark evaluates a supplementary behavioral signal.
+The pre-test run blocked all opens of the test NPZ. The uncommitted lock was rejected. Synthetic snapshots rejected changes to executable logic and committed split bytes, and accepted incidental kernel metadata changes.
+
+### Final test results
+
+Both R5 notebooks ran in fresh kernels at commit `5a29d20345a80fd0b1da80eb24722a19ccc93232`. Lock v2, the committed split byte hash, the executable hash of notebook 05, and all frozen model and validation artifacts matched. Validation replay on the NVIDIA RTX 4060 Laptop GPU matched all validation scores and decisions exactly. Notebook 05 published `R5_final` and notebook 06 produced its `error_analysis` artifacts. Fingerprints of all 29 original run files were identical before and after both runs.
+
+The held-out cohort contains eight subjects, with 1,600 enrollment observations from sessions 1–4 and 1,600 probes from sessions 5–8. Each model used the same 12,800 trials (1,600 genuine and 11,200 impostor), and retained its validation-derived threshold.
+
+| Model | Role | ROC-AUC | FAR | FRR | Balanced error | Descriptive EER | False accepts | False rejects |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B0 | Primary | 0.95296 | 14.21% | 8.06% | 11.13% | 11.19% | 1,591 | 129 |
+| E1 | Secondary | 0.93649 | 18.87% | 9.19% | 14.03% | 14.00% | 2,113 | 147 |
+| E2 | Secondary | 0.78432 | 41.38% | 17.56% | 29.47% | 27.86% | 4,635 | 281 |
+
+| Model | Test minus validation ROC-AUC | FAR change (pp) | FRR change (pp) | Balanced error change (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| B0 | +0.00343 | -0.63 | +2.38 | +0.88 |
+| E1 | +0.00436 | +1.13 | +1.75 | +1.44 |
+| E2 | -0.10153 | +18.51 | +4.25 | +11.38 |
+
+B0 retained the highest ROC-AUC and lowest balanced error in this cohort. Its small ROC-AUC increase coincided with more false rejections at the frozen operating threshold. E2 had the largest generalization drop and the largest increase in FAR. Primary model selection remains B0 under the frozen protocol.
+
+| Model | 95% ROC-AUC interval | 95% FAR interval | 95% FRR interval | 95% balanced error interval |
+| --- | --- | --- | --- | --- |
+| B0 | 0.9169–0.9798 | 8.60–20.61% | 2.81–13.94% | 6.62–16.62% |
+| E1 | 0.8968–0.9684 | 14.13–24.36% | 4.00–15.13% | 10.49–18.02% |
+| E2 | 0.6677–0.8980 | 31.35–51.18% | 3.25–36.06% | 20.35–38.68% |
+
+Intervals are exploratory percentiles from 2,000 bootstrap draws of eight probe-subject clusters with seed 42. Each draw keeps the comparisons from a sampled probe subject together. The enrolled references stay fixed, so the intervals reflect variation across probes from the eight subjects with those references. The table gives intervals for individual models. Comparing models statistically would require analyzing paired differences on their shared trials and accounting for uncertainty from the shared references. Training-seed variation and generalization to other phrases and devices remain unmeasured.
+
+### Error analysis and resource measurements
+
+| Model | FAR by claimed identity | FAR by impostor probe identity | FRR by genuine identity |
+| --- | --- | --- | --- |
+| B0 | 0.64–27.43% | 2.71–32.21% | 0.50–22.50% |
+| E1 | 2.43–39.00% | 7.57–33.57% | 0.50–26.00% |
+| E2 | 1.64–59.14% | 23.64–59.21% | 0.50–75.50% |
+
+For B0, session 5 had the highest FAR (15.82%) and FRR (9.75%), and session 8 had the lowest (12.64% and 6.00%). All three models shared 918 false accepts and 41 false rejects. Errors unique to each of B0, E1, and E2 were respectively 101, 505, and 2,829 false accepts and 21, 84, and 175 false rejects. No trial was within `1e-6` of its frozen threshold, and score perturbations of `±1e-6` changed zero decisions. The >2 s timing flag covered four probes from two subjects. The models had 10, 6, and 7 flagged impostor false accepts out of 28, and each rejected two of the four flagged genuine trials. The >5 s subgroup was empty. The timing counts are too sparse for comparative conclusions.
+
+The paired trial counts in `error_analysis/paired_errors_vs_b0.csv` show how the variant errors changed on these same probes. E1 corrected 486 of B0's false accepts and added 1,008, a net increase of 522. E2 corrected 288 and added 3,332, a net increase of 3,044. False rejects increased by 18 for E1 and 152 for E2. These counts describe the observed differences at the frozen thresholds.
+
+All three encoders have 4,656 parameters. Their checkpoints occupy 24,881, 27,185, and 26,481 bytes respectively. Median measured scaler-to-score time for batches of 1 and 512 probes was 0.99/1.48 ms for B0, 0.90/1.06 ms for E1, and 0.74/0.90 ms for E2. These measurements describe the local CUDA inference path against eight references. Application input capture, I/O, and deployment latency remain unmeasured.
+
+The independent audit recomputed labels, confusion matrices, ROC-AUC, FAR, FRR, balanced error, EER, bootstrap intervals, and grouped error counts from the saved trial CSVs. It matched the trial identifiers against the frozen partition and confirmed subject separation and disjoint enrollment and probe sessions. Output hashes and all ten figures matched their manifests, and the plots were visually reviewed. Reports are stored locally under `artifacts/metrics/R5_final` and `artifacts/figures/R5_final`. The results support a controlled research demo. The measured B0 FAR of 14.21% and the benchmark constraints leave operational authentication readiness unverified.
 
 ## Evaluation
 
@@ -122,4 +166,4 @@ The pre-test run blocked all opens of the test NPZ. The current Git state failed
 
 Report FAR and FRR at the frozen validation threshold. Test EER and ROC-AUC summarize the test scores across thresholds. Analyze errors by verification session and subject using the frozen decision policy. Record the commit, data hash, split manifest, configuration, seed, run identifier, checkpoint path, and metric definitions.
 
-This is the planned Cadensig methodology. The [CMU source study](https://www.cs.cmu.edu/~keystroke/) defines its own anomaly-detector evaluation.
+The [CMU source study](https://www.cs.cmu.edu/~keystroke/) defines its own anomaly-detector evaluation.

@@ -78,6 +78,18 @@
 
 **Risks and limitations** - Small cohorts, shared references, one historical fixed phrase, and a single validation threshold per model constrain interpretation. Reproducible offline measurements do not establish application latency, security, or usability.
 
+## ADR 006: Local Research Demonstration and Browser-Capture Boundary
+
+**Context** - R5 measured a single fixed phrase on eight held-out CMU identities. Live browser events introduce a different clock, hardware and input pipeline. The benchmark schema includes a composite Shift.r key.
+
+**Decision** - Run FastAPI on loopback and restore the original B0 encoder and scaler on CPU. Verify the R5 summary, lock, test NPZ and original artifacts before serving deterministic benchmark attempts. Keep references and features server-side. Capture the public challenge only inside the focused live field and retain measurements in tab memory.
+
+**Alternatives** - A replay of stored scores would omit model inference. Applying the CMU threshold to browser input would require a validated event mapping and an independently calibrated enrollment and evaluation protocol.
+
+**Benefits and limitations** - The same interface demonstrates a reproducible research result and lets students explore key overlap locally. Desktop Chrome was exercised with automated events. Human usability, cross-device browser timing and operational authentication remain unverified.
+
+**Maintenance** - Restore original local artifacts when moving the app. A future research release with different artifacts requires a reviewed provenance update and replay comparison. Run the service, API, capture and browser checks described in the [application guide](../app/README.md).
+
 ## Template
 
 - **Decision** — State the chosen approach.

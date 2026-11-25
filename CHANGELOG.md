@@ -16,7 +16,19 @@
 
 - R5 locked final evaluation and error analysis, executed from commit `5a29d20`. Saved trial metrics, uncertainty estimates, error tables, and figures were independently checked. The final report records the original model roles, outcomes, and limitations.
 
+- R6 local research application with frozen B0 verification, a browser-only typing lab, regression comparisons to R5, and API and browser checks.
+
+- R6 benchmark replay for recorded false accepts and false rejects, archived score distributions and confidence intervals, a 20-trial demo with session CSV export, and a descriptive live rhythm chart.
+
+- Tahap 4 follow-up with repeated subject-disjoint B0 evaluation, validation-selected low-FAR thresholds and outer-test DET curves.
+
+- Tahap 5 paired B0 ablations with enrollment curves, training and inference variants, and a classical baseline.
+
+- Tahap 6 synthetic keyboard mapping and privacy validation, an aggregate CMU timing check, and a draft physical-keyboard pilot and consent protocol.
+
 ### Changed
+
+- Consolidated application and notebook dependencies in a shared lock. The application logs benchmark startup failures, reads its reviewed R5 digest from configuration, and has artifact-free checks for CI.
 
 - Verified and recorded the deterministic 35/8/8 subject split. Data preparation regenerates unscaled feature matrices with separate metadata and outlier flags.
 - Documented the measured audit results and training-only scaling contract. Both R2 notebooks ran in fresh kernels, and repeated preparation produced equivalent arrays.

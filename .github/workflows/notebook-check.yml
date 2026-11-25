@@ -13,10 +13,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - run: python -m pip install nbformat
+      - run: python -m pip install uv==0.13.9
       - name: Check required paths and notebook format
         run: |
-          python - <<'PY'
+          uv run --locked --only-group notebook-check python - <<'PY'
           from pathlib import Path
 
           import nbformat
@@ -25,7 +25,8 @@ jobs:
           README.md
           CHANGELOG.md
           .gitignore
-          requirements.txt
+          pyproject.toml
+          uv.lock
           .github/workflows/notebook-check.yml
           .vscode/settings.json
           configs/project.yaml

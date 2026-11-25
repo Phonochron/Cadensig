@@ -1,0 +1,45 @@
+{
+  "study": "stage5_b0_variants_v1",
+  "baseline_study": "stage4_b0_cv_v1",
+  "baseline_plan_sha256": "edc9fddfaabf5eb67c76455af30e3622c4bf43e53a66d58b68e53b647fde0e87",
+  "enrollment_sizes": [
+    5,
+    10,
+    20,
+    50,
+    200
+  ],
+  "enrollment_draw_seeds": [
+    17,
+    29,
+    53
+  ],
+  "top_k": 5,
+  "z_norm_min_std": 0.000001,
+  "variants": [
+    {
+      "name": "signed_log",
+      "feature_transform": "signed_log1p_seconds"
+    },
+    {
+      "name": "dropout_0_1",
+      "dropout": 0.1
+    },
+    {
+      "name": "dropout_0_25",
+      "dropout": 0.25
+    },
+    {
+      "name": "patience_10",
+      "early_stopping_patience": 10
+    },
+    {
+      "name": "contrastive",
+      "contrastive_margin": 1
+    },
+    {
+      "name": "weight_decay_0_001",
+      "weight_decay": 0.001
+    }
+  ]
+}

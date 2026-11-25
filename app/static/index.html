@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f3f6fb" />
+    <title>Cadensig · Pola Ketik</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell mast">
+        <div class="brand"><span class="mark" aria-hidden="true">▂▆▄█▃</span> Cadensig</div>
+        <div class="language">
+          <button type="button" data-language="id" aria-pressed="true" aria-label="Indonesia">ID</button>
+          <button type="button" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <nav>
+        <button id="signupTab" aria-controls="profilePage" aria-pressed="true" data-en="Sign up">Daftar</button>
+        <button id="loginTab" aria-controls="profilePage" aria-pressed="false" data-en="Log in">Masuk</button>
+        <button id="profileTab" aria-controls="profilePage" aria-pressed="false" data-en="Profile" hidden>Profil</button>
+        <button id="benchTab" aria-controls="bench" aria-pressed="false" data-en="Model Evaluation">Evaluasi Model</button>
+      </nav>
+      <section id="bench" aria-labelledby="benchmarkTitle" hidden>
+        <div class="bench-heading">
+          <h1 id="benchmarkTitle" data-en="Model Evaluation">Evaluasi Model</h1>
+          <span class="status" id="health" role="status"></span>
+        </div>
+        <p class="intro" data-en="Run B0 on recorded CMU samples and see how its decision affects a simulated login.">
+          Jalankan B0 pada rekaman CMU dan lihat pengaruh keputusan model pada simulasi login.</p>
+        <div class="grid">
+          <form id="attempt" class="card">
+            <h2 data-en="CMU Sample">Sampel CMU</h2>
+            <p class="hint" data-en="Compare the account owner with another person. The simulated password is correct in both cases.">
+              Bandingkan pemilik akun dan orang lain. Kata sandi simulasi benar pada kedua skenario.</p>
+            <fieldset id="inputs" disabled>
+              <fieldset class="scenario">
+                <legend data-en="Scenario">Skenario</legend>
+                <label><input type="radio" name="scenario" value="genuine" checked /> <span data-en="Account owner">Pemilik akun</span></label>
+                <label><input type="radio" name="scenario" value="impostor" /> <span data-en="Another person">Orang lain</span></label>
+              </fieldset>
+              <p class="scenario-copy" id="scenarioCopy"></p>
+              <button class="action" type="submit" data-en="Run Model">Jalankan Model</button>
+              <details class="sample-options">
+                <summary data-en="Sample Settings">Pengaturan Sampel</summary>
+                <label for="claimed" data-en="Claimed account">Akun yang dituju</label>
+                <select id="claimed" required></select>
+                <p class="hint" id="enroll"></p>
+                <label for="probe" data-en="Person who typed the sample">Orang yang mengetik sampel</label>
+                <select id="probe" required></select>
+                <div class="pair">
+                  <label><span data-en="Session">Sesi rekaman</span><select id="session"></select></label>
+                  <label><span data-en="Attempt number">Nomor percobaan</span><input id="rep" type="number" min="1" max="50" value="1" required /></label>
+                </div>
+              </details>
+              <div class="buttons replay" id="replay" hidden>
+                <button type="button" id="false_accept" data-en="False Accept Example" hidden>Contoh Salah Terima</button>
+                <button type="button" id="false_reject" data-en="False Reject Example" hidden>Contoh Salah Tolak</button>
+              </div>
+            </fieldset>
+            <p class="hint" id="issue" role="status"></p>
+            <button type="button" id="retry" data-en="Reconnect" hidden>Sambungkan Ulang</button>
+          </form>
+          <section class="card readout" aria-labelledby="resultTitle">
+            <h2 id="resultTitle" data-en="Simulated Login">Simulasi Login</h2>
+            <ol class="login-flow">
+              <li><span data-en="Password">Kata sandi</span><strong data-en="Correct in this scenario">Benar dalam skenario</strong></li>
+              <li><span data-en="Typing pattern">Pola ketik</span><strong id="decision"></strong></li>
+              <li><span data-en="Access">Akses</span><strong id="accessDecision" data-state="waiting" role="status" tabindex="-1"></strong></li>
+            </ol>
+            <p class="hint" id="interpret"></p>
+            <div id="stepUp" class="step-up" hidden>
+              <p class="hint" data-en="In this simulation, only the account owner has the registered device.">
+                Dalam simulasi ini, perangkat terdaftar hanya dimiliki pemilik akun.</p>
+              <button type="button" id="confirmDevice" data-en="Simulate Device Confirmation">Simulasi Konfirmasi Perangkat</button>
+            </div>
+            <p class="hint" id="accessNote"></p>
+            <details class="score-details">
+              <summary data-en="Model Result Details">Rincian Hasil Model</summary>
+              <div class="signal">
+                <strong id="score">—</strong>
+                <small data-en="Typing similarity score">Skor kemiripan pola ketik</small>
+              </div>
+              <div class="gauge" aria-hidden="true">
+                <div id="distribution" class="distribution" hidden></div>
+                <i id="limit" hidden></i><b id="point" hidden></b>
+              </div>
+              <div class="scale mono"><span>−1</span><span>0</span><span>+1</span></div>
+              <p class="legend" id="scoreLegend" hidden>
+                <span class="genuine-key" data-en="Account owner">Pemilik akun</span><span class="impostor-key" data-en="Another person">Orang lain</span>
+                <span class="threshold-key" data-en="Threshold">Batas cocok</span><span class="score-key" data-en="Attempt score">Skor percobaan</span>
+              </p>
+              <dl>
+                <div><dt data-en="Match threshold">Batas skor agar cocok</dt><dd id="threshold">—</dd></div>
+                <div><dt data-en="Who actually typed">Yang sebenarnya mengetik</dt><dd id="truth">—</dd></div>
+                <div><dt data-en="Model accuracy on this attempt">Ketepatan model</dt><dd id="outcome">—</dd></div>
+              </dl>
+            </details>
+          </section>
+        </div>
+        <details class="card research">
+          <summary data-en="CMU Test Results">Hasil Uji CMU</summary>
+          <p data-en="B0 was tested on 12,800 comparisons from 8 people whose data was held out from training.">
+            Model B0 diuji pada 12.800 perbandingan dari 8 orang yang datanya dipisahkan dari pelatihan.</p>
+          <div class="stats">
+            <div><small data-en="Test ROC-AUC">ROC-AUC pada data uji</small><strong id="auc">—</strong><small id="roc_aucInterval"></small></div>
+            <div><small data-en="False accept rate (FAR)">Salah terima (FAR)</small><strong id="far">—</strong><small id="farInterval"></small></div>
+            <div><small data-en="False reject rate (FRR)">Salah tolak (FRR)</small><strong id="frr">—</strong><small id="frrInterval"></small></div>
+          </div>
+          <p><span data-en="The model uses 31 timing features. Encoder">Model memakai 31 fitur timing. Encoder</span>
+            <span id="architecture">—</span>.</p>
+          <div id="evidenceDetails" hidden>
+            <p data-en="The ranges are exploratory 95% participant-bootstrap intervals with fixed references. The chart shows proportions within each group.">
+              Rentang angka menunjukkan interval eksploratif 95% dari bootstrap per subjek dengan acuan tetap.
+              Grafik skor menampilkan proporsi dalam tiap kelompok.</p>
+            <div class="scroll">
+              <table>
+                <caption data-en="Model errors by account">Kesalahan model per akun</caption>
+                <thead><tr><th scope="col" data-en="Account">Akun</th><th scope="col" data-en="False accept">Salah terima</th><th scope="col" data-en="False reject">Salah tolak</th></tr></thead>
+                <tbody id="subjectErrors"></tbody>
+              </table>
+            </div>
+          </div>
+          <p id="evidenceStatus" class="hint" role="status"></p>
+        </details>
+        <details class="card research" id="batch">
+          <summary data-en="Batch Test">Uji Batch</summary>
+          <p class="hint" data-en="The app draws 10 owner comparisons and 10 comparisons with another person. These percentages describe this draw.">
+            Sistem mengundi 10 percobaan dari pemilik akun dan 10 dari orang lain. Persentase berlaku untuk undian ini.</p>
+          <button type="button" id="runBatch" data-en="Start Test" disabled>Mulai Uji</button>
+          <p class="hint" id="batchStatus" role="status"></p>
+          <div class="scroll">
+            <table>
+              <caption class="sr-only" data-en="Results for 20 comparisons">Hasil pemeriksaan terhadap 20 percobaan</caption>
+              <thead><tr><th scope="col" data-en="Person">Yang mengetik</th><th scope="col" data-en="Accepted">Diterima</th><th scope="col" data-en="Rejected">Ditolak</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" data-en="Account owner">Pemilik akun</th><td id="batchTrueAccept">0</td><td id="batchFalseReject">0</td></tr>
+                <tr><th scope="row" data-en="Another person">Orang lain</th><td id="batchFalseAccept">0</td><td id="batchTrueReject">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row batch-footer">
+            <p id="batchRates"></p>
+            <button type="button" id="exportSession" data-en="Download CSV" disabled>Unduh CSV</button>
+          </div>
+        </details>
+      </section>
+      <section id="profilePage" class="profile-layout" aria-labelledby="profileTitle">
+        <aside class="profile-context">
+          <h1 id="profileTitle" data-en="Your typing pattern">Pola ketik Anda</h1>
+          <p class="intro" data-en="Record how you type a phrase, then compare it with your next attempt after logging in.">
+            Rekam cara Anda mengetik satu frasa, lalu bandingkan dengan ketikan berikutnya setelah masuk.</p>
+          <ol class="profile-steps">
+            <li id="signupStep" aria-current="step" data-en="Set up your profile">Pendaftaran</li>
+            <li id="loginStep" data-en="Password check">Pemeriksaan kata sandi</li>
+            <li id="compareStep" data-en="Typing comparison">Perbandingan pola ketik</li>
+          </ol>
+          <p class="hint session-note" data-en="Your practice profile and recordings are kept in this tab and cleared when you refresh or close it.">
+            Profil latihan dan rekaman tersimpan di tab ini, lalu terhapus saat dimuat ulang atau ditutup.</p>
+        </aside>
+        <div class="card profile-card">
+          <section id="signupPanel" class="profile-panel">
+            <h2 data-en="Sign up">Daftar</h2>
+            <form id="signupForm" autocomplete="off" novalidate>
+              <fieldset>
+                <label for="newPassword" data-en="Practice password">Kata sandi latihan</label>
+                <input id="newPassword" type="password" required minlength="8" maxlength="128" aria-describedby="passwordHint" />
+                <p class="hint" id="passwordHint" data-en="Use at least 8 characters and choose a password for this demo.">
+                  Gunakan minimal 8 karakter dan pilih kata sandi khusus demo ini.</p>
+                <label for="repeatPassword" data-en="Confirm password">Ulangi kata sandi</label>
+                <input id="repeatPassword" type="password" required maxlength="128" />
+                <label for="signupPhrase" data-en="Practice phrase">Frasa latihan</label>
+                <div class="phrase-field">
+                  <input id="signupPhrase" required minlength="4" maxlength="40" aria-describedby="phraseHint" />
+                  <button type="button" id="generateSignup" data-en="Generate Phrase">Acak Frasa</button>
+                </div>
+                <p class="hint" id="phraseHint" data-en="Use 4–40 characters with letters, numbers, spaces, or common punctuation.">
+                  Gunakan 4–40 karakter berupa huruf, angka, spasi, atau tanda baca umum.</p>
+                <button type="submit" class="action" data-en="Continue">Lanjut</button>
+              </fieldset>
+            </form>
+          </section>
+          <section id="loginPanel" class="profile-panel" hidden>
+            <h2 data-en="Log in">Masuk</h2>
+            <p id="loginNotice" class="hint" role="status"></p>
+            <div id="emptyProfile" hidden>
+              <p class="hint" data-en="Create a practice profile to start.">Buat profil latihan untuk memulai.</p>
+              <button type="button" id="goSignup" class="action" data-en="Sign up">Daftar</button>
+            </div>
+            <form id="loginForm" autocomplete="off" novalidate hidden>
+              <fieldset>
+                <label for="loginPassword" data-en="Practice password">Kata sandi latihan</label>
+                <input id="loginPassword" type="password" required maxlength="128" />
+                <button type="submit" class="action" data-en="Log in">Masuk</button>
+              </fieldset>
+            </form>
+          </section>
+          <section id="capturePanel" class="profile-panel" hidden>
+            <h2 id="captureTitle"></h2>
+            <p class="hint" id="captureProgress" role="status"></p>
+            <p id="capturePhrase" class="phrase mono"></p>
+            <label for="capture" data-en="Practice phrase">Frasa latihan</label>
+            <input id="capture" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="captureHint captureStatus" disabled />
+            <p class="hint" id="captureHint" data-en="Type the phrase exactly as shown, then press and release Enter.">
+              Ketik frasa persis seperti yang ditampilkan, lalu tekan dan lepas Enter.</p>
+            <p id="touchHint" class="hint" hidden data-en="Connect a physical keyboard to record key press and release times.">
+              Sambungkan keyboard fisik untuk merekam waktu tekan dan lepas tombol.</p>
+            <p class="hint" id="captureStatus" role="status"></p>
+            <div class="buttons">
+              <button type="button" id="retryCapture" data-en="Try Again" hidden>Ulangi</button>
+              <button type="button" id="cancelCapture" data-en="Cancel">Batal</button>
+            </div>
+          </section>
+          <section id="resultPanel" class="profile-panel" hidden>
+            <h2 data-en="Typing Comparison">Perbandingan Pola Ketik</h2>
+            <p id="resultSummary" class="result-summary" role="status"></p>
+            <p class="hint" data-en="These differences describe typing rhythm for this attempt.">
+              Perbedaan ini menggambarkan ritme ketik pada percobaan ini.</p>
+            <details id="resultDetails" class="score-details">
+              <summary data-en="Result Details">Rincian Hasil</summary>
+              <div class="scroll">
+                <p class="hint" data-en="Key hold duration by character">Lama menahan tombol per karakter</p>
+                <div class="compare-legend">
+                  <span data-en="Reference">Acuan</span><span data-en="Attempt">Percobaan</span>
+                </div>
+                <div id="comparisonChart" class="comparison-chart" aria-hidden="true"></div>
+                <table>
+                  <thead>
+                    <tr><th rowspan="2" scope="col" data-en="Character">Karakter</th>
+                      <th colspan="2" scope="colgroup" data-en="Key hold (ms)">Lama tekan (ms)</th>
+                      <th colspan="2" scope="colgroup" data-en="Release to next press (ms)">Jeda setelah lepas (ms)</th></tr>
+                    <tr><th scope="col" data-en="Reference">Acuan</th><th scope="col" data-en="Attempt">Percobaan</th>
+                      <th scope="col" data-en="Reference">Acuan</th><th scope="col" data-en="Attempt">Percobaan</th></tr>
+                  </thead>
+                  <tbody id="resultRows"></tbody>
+                </table>
+              </div>
+              <p class="hint" data-en="The reference is the median of three recordings. A negative gap means two keys overlapped.">
+                Acuan adalah median tiga rekaman. Jeda negatif berarti dua tombol sempat ditahan bersamaan.</p>
+            </details>
+            <div class="buttons">
+              <button type="button" id="tryAgain" data-en="Try Again">Ulangi</button>
+              <button type="button" id="changePhrase" data-en="Change Phrase">Ubah Frasa</button>
+              <button type="button" id="logout" data-en="Log out">Keluar</button>
+            </div>
+          </section>
+          <section id="changePanel" class="profile-panel" hidden>
+            <h2 data-en="Change Phrase">Ubah Frasa</h2>
+            <form id="changeForm" autocomplete="off" novalidate>
+              <label for="editedPhrase" data-en="New phrase">Frasa baru</label>
+              <div class="phrase-field">
+                <input id="editedPhrase" required minlength="4" maxlength="40" />
+                <button type="button" id="generateChange" data-en="Generate Phrase">Acak Frasa</button>
+              </div>
+              <p class="hint" data-en="Record three samples to replace your current reference.">
+                Rekam tiga sampel untuk mengganti pola acuan saat ini.</p>
+              <div class="buttons">
+                <button type="submit" class="action" data-en="Record Typing Pattern">Rekam Pola Ketik</button>
+                <button type="button" id="cancelChange" data-en="Cancel">Batal</button>
+              </div>
+            </form>
+          </section>
+          <p id="profileError" class="form-error" role="alert"></p>
+        </div>
+      </section>
+    </main>
+    <footer class="shell">Cadensig <span>BINUS University · Deep Learning</span></footer>
+  </body>
+</html>

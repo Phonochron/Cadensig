@@ -58,7 +58,7 @@ The difference columns report each variant minus B0. Higher AUC and lower error 
 
 **E1** - The median of the maximum absolute scaled entries on 165 training rows flagged above 2 seconds rose from 8.97 with StandardScaler to 13.53 with RobustScaler. This is consistent with an IQR scale that leaves some extreme values farther from the center in scaled units. Validation pair loss at the selected epoch rose from 0.2126 to 0.2341, despite lower training loss. The median genuine score fell from 0.8630 to 0.8457 and the median impostor score rose from 0.2521 to 0.2705. On the five flagged validation probes, B0 rejected one genuine comparison and E1 rejected zero. Both accepted four of 35 impostor comparisons. This small subgroup and the worse overall validation metrics provide insufficient evidence that RobustScaler improves robustness.
 
-**E2** - Dropout raised the optimization loss at the selected checkpoint (0.2798 versus 0.1418 for B0). Validation pair loss was 0.2159 versus 0.2126. The fixed-pair loss gap (validation minus train, measured with dropout disabled) narrowed from 0.0744 to -0.0205 at the respective checkpoints. The checkpoints occur at different epochs. Both genuine and impostor median scores rose, and validation enrollment AUC declined. The smaller loss gap did not translate into better operational verification in this run.
+**E2** - Dropout raised the optimization loss at the selected checkpoint (0.2798 versus 0.1418 for B0). Validation pair loss was 0.2159 versus 0.2126. The fixed-pair loss gap (validation minus train, measured with dropout disabled) narrowed from 0.0744 to -0.0205 at the respective checkpoints. E2 selected epoch 2 and training ended after epoch 7. Both genuine and impostor median scores rose, and validation enrollment AUC declined. The smaller loss gap did not improve verification in this run. This comparison covers dropout 0.25 on one subject split and one training seed.
 
 B0 had the highest validation AUC and lowest balanced error in this comparison. The same eight subjects informed checkpoint selection, threshold selection, and comparison. These single-seed observations leave final comparative performance open for R5. The test partition was excluded from R4. Local artifacts include both checkpoints and scalers, history and validation trial CSVs, a comparison table, and figures. Status metadata was updated after verification.
 
@@ -129,7 +129,9 @@ The held-out cohort contains eight subjects, with 1,600 enrollment observations 
 | E1 | +0.00436 | +1.13 | +1.75 | +1.44 |
 | E2 | -0.10153 | +18.51 | +4.25 | +11.38 |
 
-B0 retained the highest ROC-AUC and lowest balanced error in this cohort. Its small ROC-AUC increase coincided with more false rejections at the frozen operating threshold. E2 had the largest generalization drop and the largest increase in FAR. Primary model selection remains B0 under the frozen protocol.
+B0 retained the highest ROC-AUC and lowest balanced error in this cohort. Its small ROC-AUC increase coincided with more false rejections at the frozen operating threshold. E2 had the largest decline in test ROC-AUC relative to validation and the largest increase in FAR. B0 was preselected as the primary model.
+
+R5 used one subject-disjoint split, one training seed, and eight test subjects typing a single fixed phrase. Impostor trials were zero-effort comparisons. Each used another participant's ordinary typing sample against the claimed identity. Deliberate imitation and verification on a different keyboard were outside the evaluation. These results describe the controlled CMU benchmark.
 
 | Model | 95% ROC-AUC interval | 95% FAR interval | 95% FRR interval | 95% balanced error interval |
 | --- | --- | --- | --- | --- |
@@ -147,7 +149,11 @@ Intervals are exploratory percentiles from 2,000 bootstrap draws of eight probe-
 | E1 | 2.43–39.00% | 7.57–33.57% | 0.50–26.00% |
 | E2 | 1.64–59.14% | 23.64–59.21% | 0.50–75.50% |
 
-For B0, session 5 had the highest FAR (15.82%) and FRR (9.75%), and session 8 had the lowest (12.64% and 6.00%). All three models shared 918 false accepts and 41 false rejects. Errors unique to each of B0, E1, and E2 were respectively 101, 505, and 2,829 false accepts and 21, 84, and 175 false rejects. No trial was within `1e-6` of its frozen threshold, and score perturbations of `±1e-6` changed zero decisions. The >2 s timing flag covered four probes from two subjects. The models had 10, 6, and 7 flagged impostor false accepts out of 28, and each rejected two of the four flagged genuine trials. The >5 s subgroup was empty. The timing counts are too sparse for comparative conclusions.
+Four claimed identities (s003, s012, s004, and s039) accounted for 1,318 of B0's 1,591 false accepts (82.84%). Two genuine probe identities (s004 and s019) accounted for 86 of B0's 129 false rejects (66.67%). E2 rejected 151 of 200 genuine probes for s019 (75.50%). These counts show uneven error rates across identities in this cohort. The evaluation did not isolate the contributions of the encoder, enrollment samples, or score distributions.
+
+B0 FAR by session was 15.82%, 14.04%, 14.32%, and 12.64% for sessions 5 through 8. The first-to-last decrease was 3.18 percentage points. FRR was highest in session 5 (9.75%) and lowest in session 8 (6.00%). These are descriptive session differences for the same eight subjects.
+
+All three models shared 918 false accepts and 41 false rejects. Errors unique to each of B0, E1, and E2 were respectively 101, 505, and 2,829 false accepts and 21, 84, and 175 false rejects. No trial was within `1e-6` of its frozen threshold, and score perturbations of `±1e-6` changed zero decisions. The >2 s timing flag covered four probes from two subjects. The models had 10, 6, and 7 flagged impostor false accepts out of 28, and each rejected two of the four flagged genuine trials. The >5 s subgroup was empty. The timing counts are too sparse for comparative conclusions.
 
 The paired trial counts in `error_analysis/paired_errors_vs_b0.csv` show how the variant errors changed on these same probes. E1 corrected 486 of B0's false accepts and added 1,008, a net increase of 522. E2 corrected 288 and added 3,332, a net increase of 3,044. False rejects increased by 18 for E1 and 152 for E2. These counts describe the observed differences at the frozen thresholds.
 

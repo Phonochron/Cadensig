@@ -33,11 +33,21 @@ def type_challenge(page, phrase, delay=0):
 def enroll(page, phrase):
     for index in range(3):
         expect(page.locator("#capturePhrase")).to_have_text(phrase)
+        if index == 1:
+            page.keyboard.press("z")
+            expect(page.locator("#captureStatus")).to_contain_text(
+                "Character 1" if page.locator("html").get_attribute("lang") == "en"
+                else "Karakter ke-1"
+            )
+            page.locator("#retryCapture").click()
+            expect(page.locator("#captureProgress")).to_contain_text("2")
         type_challenge(page, phrase)
         if index < 2:
             page.locator("#retryCapture").click()
-    expect(page.locator("#loginForm")).to_be_visible()
+    expect(page.locator("#readyPanel")).to_be_visible()
     expect(page.locator("#capture")).to_be_disabled()
+    page.locator("#startComparison").click()
+    expect(page.locator("#loginForm")).to_be_visible()
 
 
 def check_personal_flow(page, traffic):
@@ -46,17 +56,14 @@ def check_personal_flow(page, traffic):
     before = len(traffic)
     expect(page.locator("#signupForm")).to_be_visible()
     expect(page.locator("#bench")).to_be_hidden()
-    page.locator("#loginTab").click()
-    expect(page.locator("#emptyProfile")).to_be_visible()
     expect(page.locator("#capture")).to_be_disabled()
-    page.locator("#goSignup").click()
     page.locator("#generateSignup").click()
     first = page.locator("#signupPhrase").input_value()
     assert first
     page.locator("#generateSignup").click()
     assert page.locator("#signupPhrase").input_value() != first
     page.locator('[data-language="en"]').click()
-    expect(page.locator("#signupTab")).to_have_text("Sign up")
+    expect(page.locator("#practiceTab")).to_have_text("Practice")
     page.locator("#generateSignup").click()
     assert page.locator("#signupPhrase").input_value() in {
         "morning sky", "evening sky", "light rain", "quiet street", "little garden", "calm sea"
@@ -85,15 +92,23 @@ def check_personal_flow(page, traffic):
     page.locator("#capture").dispatch_event("paste")
     expect(page.locator("#captureStatus")).to_have_text("Type the phrase directly.")
     page.locator("#retryCapture").click()
-    page.keyboard.press("a")
+    page.keyboard.down("a")
+    expect(page.locator("#captureTrace .is-held")).to_have_count(1)
+    page.keyboard.up("a")
+    expect(page.locator("#captureTrace .timing-bar:not(.is-held)")).to_have_count(1)
     page.keyboard.press("Tab")
     expect(page.locator("#captureStatus")).to_contain_text("Focus moved away")
     page.locator("#retryCapture").click()
     type_challenge(page, phrase, delay=20)
     expect(page.locator("#resultSummary")).to_contain_text("than the reference")
+    expect(page.locator("#resultSummary")).to_be_focused()
+    expect(page.locator("#chartMetric")).to_be_visible()
+    expect(page.locator("#comparisonChart .is-highlight")).to_have_count(1)
+    assert any("\u2423" in label for label in page.locator("#comparisonChart .timing-bar").all_text_contents())
+    assert page.locator("#comparisonChart > div").count() in (len(phrase) - 1, len(phrase))
+    expect(page.locator("#resultRows")).to_be_hidden()
     page.locator("#resultDetails summary").click()
     expect(page.locator("#resultRows tr")).to_have_count(len(phrase))
-    expect(page.locator("#comparisonChart > div")).to_have_count(len(phrase))
     snapshot(page, "profile-result")
 
     page.locator("#changePhrase").click()
@@ -112,8 +127,8 @@ def check_personal_flow(page, traffic):
     assert page.evaluate("[localStorage.length, sessionStorage.length]") == [0, 0]
 
     page.reload()
-    page.locator("#loginTab").click()
-    expect(page.locator("#emptyProfile")).to_be_visible()
+    expect(page.locator("#signupForm")).to_be_visible()
+    expect(page.locator("#loginForm")).to_be_hidden()
 
 
 with sync_playwright() as automation:
@@ -129,6 +144,7 @@ with sync_playwright() as automation:
     expect(page.locator("#benchmarkTitle")).to_have_text("Evaluasi Model")
     expect(page.locator("#bench .intro")).to_contain_text("rekaman CMU")
     expect(page.locator("#claimed")).to_be_hidden()
+    expect(page.locator("#scenarioGuidance")).to_contain_text("Pemilik akun")
     expect(page.locator("#accessDecision")).to_have_text("Menunggu hasil")
     assert page.locator("#claimed option").count() == 8
     page.get_by_role("button", name="Jalankan Model").click()
@@ -227,7 +243,7 @@ with sync_playwright() as automation:
     expect(page.locator("#outcome")).to_have_text("—")
     page.locator('[data-language="id"]').click()
     page.set_viewport_size({"width": 375, "height": 812})
-    for mode in ("bench", "signup"):
+    for mode in ("bench", "practice"):
         page.locator("#" + mode + "Tab").click()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#benchTab").click()
@@ -256,7 +272,7 @@ with sync_playwright() as automation:
     page.locator("#benchTab").click()
     expect(page.locator("#health")).to_have_text("Model belum siap")
     expect(page.locator("#attempt .action")).to_be_disabled()
-    page.locator("#signupTab").click()
+    page.locator("#practiceTab").click()
     expect(page.locator("#signupForm")).to_be_visible()
     page.unroute("**/api/model")
     page.locator("#benchTab").click()
@@ -270,6 +286,9 @@ with sync_playwright() as automation:
     mobile.goto(BASE)
     expect(mobile.locator("#signupForm")).to_be_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(mobile.locator("#touchBenchmark")).to_be_visible()
+    mobile.locator("#touchBenchmark").click()
+    expect(mobile.locator("#bench")).to_be_visible()
     browser.close()
     print(
         "PASS: Chrome session enrollment, password gate, phrase changes, bilingual feedback, no personal network/storage, benchmark replay, batch CSV, and model recovery."

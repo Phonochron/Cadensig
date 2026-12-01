@@ -1,6 +1,6 @@
 # Cadensig
 
-Cadensig is a local research demo for keystroke dynamics. Make a practice profile, record a phrase, and compare a later attempt with your own reference after the password check. Open **Model Evaluation** to run the trained B0 model on recorded CMU samples.
+Cadensig is a local research demo for keystroke dynamics. Make a practice profile, record a phrase, and compare a later attempt with your own reference after the password check. Open **Test Model** to run the trained B0 model on recorded CMU samples.
 
 ## Run the demo
 
@@ -10,7 +10,7 @@ Install Python 3.11 and uv, then run this from the project root.
 uv run --locked --group app uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Open [Cadensig on localhost](http://127.0.0.1:8000/). Select **ID** or **EN**, then sign up with a practice password and phrase. The profile and typing reference last until the tab is refreshed or closed. To run B0, restore the files listed in the [app setup guide](app/README.md#benchmark-files).
+Open [Cadensig on localhost](http://127.0.0.1:8000/). Select **ID** or **EN**, then open **Practice** and set a demo password and phrase. The profile and typing reference last until the tab is refreshed or closed. To run B0, restore the files listed in the [app setup guide](app/README.md#benchmark-files).
 
 ## Main findings
 

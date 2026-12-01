@@ -30,6 +30,11 @@ function updateProbes() {
 function explainScenario() {
   const claim = $("claimed").value;
   const probe = $("probe").value;
+  const owner = scenario() === "genuine";
+  set("scenarioGuidance", owner ? "Pemilik akun mengetik frasa yang sama seperti saat pendaftaran."
+    : "Orang lain mengetik frasa yang sama dengan pemilik akun.",
+    owner ? "The account owner types the same phrase used to enroll."
+      : "Someone else types the same phrase as the account owner.");
   set("scenarioCopy", `Akun ${claim} · Sampel ketikan dari ${probe}`, `Account ${claim} · Sample typed by ${probe}`);
 }
 

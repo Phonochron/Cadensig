@@ -39,8 +39,16 @@ export class Capture {
       }
       const modifier = e.key === "Shift";
       if (!modifier) {
-        if (e.key !== this.keys[this.position])
-          return this.reject("Karakter berbeda dari frasa latihan.", "The character differs from the practice phrase.");
+        const expected = this.keys[this.position];
+        if (e.key !== expected) {
+          const position = this.position + 1;
+          return this.reject(
+            expected === "Enter" ? "Frasa sudah lengkap. Ulangi dan akhiri dengan Enter."
+              : `Karakter ke-${position} belum sesuai. Coba ketik ulang frasa.`,
+            expected === "Enter" ? "The phrase is complete. Try again and finish with Enter."
+              : `Character ${position} does not match. Try typing the phrase again.`,
+          );
+        }
         if (/^[A-Z]$/.test(e.key) && !this.shifts.some((shift) => this.active.get(shift.code) === shift))
           return this.reject("Tahan Shift untuk huruf kapital.", "Hold Shift for uppercase letters.");
       }

@@ -12,9 +12,9 @@ Open [Cadensig](http://127.0.0.1:8000/). Press Ctrl+C in the terminal to stop it
 
 ## Practice profile
 
-Choose **ID** or **EN**. In **Daftar** or **Sign up**, enter a password for the demo and generate or type a practice phrase. Record that phrase three times using a physical keyboard and press and release Enter at the end of each recording. Sign in with the same password to unlock the phrase field.
+Choose **ID** or **EN**. In **Latihan** or **Practice**, enter a password for the demo and generate or type a practice phrase. Record that phrase three times using a physical keyboard and press and release Enter at the end of each recording. When the reference is ready, choose **Bandingkan Ketikan** or **Compare Typing** and enter the same password to record a comparison.
 
-The app shows the largest timing difference from the reference. Open **Rincian Hasil** or **Result Details** to see key holds and release-to-next-press intervals in milliseconds. Each reference value is the median of three recordings. **Ubah Frasa** or **Change Phrase** replaces the reference after three new recordings. Switching language preserves the registered phrase.
+The result explains the largest difference and shows two aligned timing traces. Open **Rincian Waktu** or **Timing Details** to see key holds and release-to-next-press intervals in milliseconds. Each reference value is the median of three recordings. **Ubah Frasa** or **Change Phrase** replaces the reference after three new recordings. Switching language preserves the registered phrase.
 
 The practice profile uses a salted password verifier and in-memory timing references in the browser. Refreshing or closing the tab clears the profile. The practice flow is a local demo. Its timing result describes differences between recordings.
 
@@ -30,7 +30,7 @@ Restore the following files from the research backup at their exact paths. Keep 
 | `data/processed/test_unscaled.npz` | Supply the retained CMU test samples |
 | `artifacts/metrics/R5_final/B0_test_trials.csv`, `artifacts/metrics/R5_final/subject_bootstrap_summary.csv` | Supply the distribution, error examples, and exploratory intervals |
 
-Open **Evaluasi Model** or **Model Evaluation**, choose a scenario, and run inference. **Sample Settings** lets you choose the claimed identity, typist, session, and attempt. The simulated login assumes a correct password. Device confirmation is scripted and follows the source identity.
+Open **Uji Model** or **Test Model**, choose a scenario, and run inference. **Sample Settings** lets you choose the claimed identity, typist, session, and attempt. The simulated login assumes a correct password. Device confirmation is scripted and follows the source identity.
 
 The B0 service scales 31 ordered features, encodes them on CPU, and compares the result with the mean enrollment embedding for the claimed identity. The pinned cosine threshold determines the model decision. The proof from R5 covers the fixed CMU phrase and eight held-out identities. Live browser equivalence and practical authentication remain unvalidated. [B0 protocol](../docs/03_experiment_protocol.md#final-test-results) · [Browser timing and pilot](../docs/09_stage6_live_validation.md)
 

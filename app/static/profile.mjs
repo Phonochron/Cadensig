@@ -1,4 +1,4 @@
-import { Capture } from "./capture.mjs";
+import { Capture } from "./capture.mjs?v=5";
 import { setText, translate } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +20,7 @@ let comparison;
 let timer;
 let unlocked = false;
 let screen = "signup";
+let practiceScreen = "signup";
 let actionId = 0;
 
 function error(id = "", en = "") {
@@ -39,26 +40,23 @@ function show(next) {
 
   const isCapture = next === "enroll" || next === "verify";
   const panel = isCapture ? "capture" : next;
-  const tab = next === "enroll" ? (profile ? "profile" : "signup")
-    : next === "verify" || next === "result" || next === "change" ? "profile" : next;
+  if (next !== "bench") practiceScreen = next;
   $("profilePage").hidden = next === "bench";
   $("bench").hidden = next !== "bench";
-  for (const panelName of ["signup", "login", "capture", "result", "change"]) {
+  for (const panelName of ["signup", "ready", "login", "capture", "result", "change"]) {
     $(panelName + "Panel").hidden = panelName !== panel;
   }
-  $("signupTab").hidden = Boolean(profile);
-  $("profileTab").hidden = !unlocked;
-  for (const name of ["signup", "login", "profile", "bench"]) {
-    $(name + "Tab").setAttribute("aria-pressed", String(name === tab));
-  }
-  const progress = tab === "profile" ? "compare" : tab;
+  $("practiceTab").setAttribute("aria-pressed", String(next !== "bench"));
+  $("benchTab").setAttribute("aria-pressed", String(next === "bench"));
+  const progress = ["signup", "enroll", "change"].includes(next) ? "signup"
+    : ["ready", "login"].includes(next) ? "login" : "compare";
   for (const name of ["signup", "login", "compare"]) {
     if (name === progress) $(name + "Step").setAttribute("aria-current", "step");
     else $(name + "Step").removeAttribute("aria-current");
   }
 }
 
-function showLogin(...notice) {
+function showLogin(next = "login") {
   unlocked = false;
   if (profile) draft = null;
   comparison = null;
@@ -66,11 +64,8 @@ function showLogin(...notice) {
   $("resultRows").replaceChildren();
   $("comparisonChart").replaceChildren();
   $("resultDetails").open = false;
-  show("login");
-  $("loginForm").hidden = !profile;
-  $("emptyProfile").hidden = Boolean(profile);
-  setText("loginNotice", notice[0] ?? "", notice[1] ?? "");
-  if (profile) $("loginPassword").focus();
+  show(next);
+  $(next === "ready" ? "startComparison" : "loginPassword").focus();
 }
 
 function choosePhrase(input) {
@@ -99,10 +94,24 @@ async function passwordVerifier(password, salt) {
   return new Uint8Array(await crypto.subtle.deriveBits(params, key, 256));
 }
 
+function timingBar(key, duration, scale) {
+  const bar = document.createElement("span");
+  bar.className = "timing-bar";
+  const character = key === " " ? "␣" : key;
+  bar.textContent = duration < 0 ? `−${character}` : character;
+  if (duration === null) bar.classList.add("is-held");
+  else bar.style.setProperty("--duration", `${100 * Math.abs(duration) / scale}%`);
+  return bar;
+}
+
 function showCapture() {
   field.value = capture.challenge.slice(0, capture.position);
   setText("captureStatus", ...capture.message);
   $("retryCapture").hidden = capture.status !== "invalid";
+  const rows = capture.rows.filter((row) => row.key !== "Enter");
+  const scale = Math.max(240, ...rows.map((row) => row.up === null ? 0 : row.up - row.down));
+  $("captureTrace").replaceChildren(...rows
+    .map((row) => timingBar(row.key, row.up === null ? null : row.up - row.down, scale)));
 }
 
 function beginCapture(mode) {
@@ -151,8 +160,7 @@ function completeCapture() {
         })),
       };
       draft = null;
-      showLogin("Pola acuan tersimpan. Masuk untuk membandingkan ketikan.",
-        "Reference saved. Log in to compare a typing attempt.");
+      showLogin("ready");
       return;
     }
     setText("captureStatus", "Rekaman selesai.", "Recording complete.");
@@ -165,7 +173,7 @@ function completeCapture() {
   comparison = sample;
   show("result");
   renderComparison();
-  $("tryAgain").focus();
+  $("resultSummary").focus();
 }
 
 function renderComparison() {
@@ -180,7 +188,7 @@ function renderComparison() {
     const change = Math.round(row.hold - row.reference.hold);
     return Math.abs(change) > Math.abs(largest.change) ? { change, index, key: row.key } : largest;
   }, { change: 0 });
-  const isGap = Math.abs(largestGap.change) >= Math.abs(largestHold.change);
+  const isGap = largestGap.change !== 0 && Math.abs(largestGap.change) >= Math.abs(largestHold.change);
   const { change, index, key } = isGap ? largestGap : largestHold;
   if (change) {
     const symbolId = key === " " ? "spasi" : `“${key}”`;
@@ -188,14 +196,22 @@ function renderComparison() {
     const measureId = isGap ? "Jeda setelah" : "Durasi menahan";
     const measureEn = isGap ? "The gap after" : "The hold time for";
     setText("resultSummary",
-      `${measureId} ${symbolId} (karakter ke-${index + 1}) ${Math.abs(change)} ms lebih ${change > 0 ? "panjang" : "pendek"} dari acuan.`,
-      `${measureEn} ${symbolEn} (character ${index + 1}) was ${Math.abs(change)} ms ${change > 0 ? "longer" : "shorter"} than the reference.`);
+      `${measureId} ${symbolId} (karakter ke-${index + 1}) lebih ${change > 0 ? "panjang" : "pendek"} dari acuan.`,
+      `${measureEn} ${symbolEn} (character ${index + 1}) was ${change > 0 ? "longer" : "shorter"} than the reference.`);
   } else {
     setText("resultSummary", "Ketikan sesuai acuan pada pembulatan satu milidetik.",
       "Typing matches the reference to the nearest millisecond.");
   }
 
-  const scale = Math.max(1, ...readings.flatMap((row) => [row.reference.hold, row.hold]));
+  const metric = isGap ? "gap" : "hold";
+  setText("chartMetric", isGap ? "Jeda ke tombol berikutnya" : "Lama tombol ditahan",
+    isGap ? "Gap to the next key" : "Key hold duration");
+  setText("chartNote", isGap ? "Batang lebih panjang berarti jeda atau tumpang tindih lebih lama. Tanda − menunjukkan tombol bertumpuk."
+    : "Batang lebih panjang berarti tombol ditahan lebih lama.",
+    isGap ? "Longer bars indicate longer gaps or overlaps. A minus sign marks overlapping keys."
+      : "Longer bars mean the key was held for longer.");
+  const chartRows = isGap ? gaps : readings;
+  const scale = Math.max(1, ...chartRows.flatMap((row) => [Math.abs(row.reference[metric]), Math.abs(row[metric])]));
   const format = (value) => value === null ? "—" : String(Math.round(value));
   const chart = [];
   const table = [];
@@ -211,20 +227,20 @@ function renderComparison() {
     }
     table.push(tr);
 
-    const line = document.createElement("div");
-    const keyLabel = document.createElement("span");
-    keyLabel.textContent = row.key === " " ? "␣" : row.key;
-    const bars = document.createElement("div");
-    for (const hold of [row.reference.hold, row.hold]) {
-      const bar = document.createElement("i");
-      bar.style.width = `${100 * hold / scale}%`;
-      bars.append(bar);
+    if (i >= chartRows.length) return;
+    const column = document.createElement("div");
+    if (change && i === index) column.className = "is-highlight";
+    for (const duration of [row.reference[metric], row[metric]]) {
+      column.append(timingBar(row.key, duration, scale));
     }
-    line.append(keyLabel, bars);
-    chart.push(line);
+    chart.push(column);
   });
   $("resultRows").replaceChildren(...table);
-  $("comparisonChart").replaceChildren(...chart);
+  const chartElement = $("comparisonChart");
+  chartElement.replaceChildren(...chart);
+  const highlight = chartElement.querySelector(".is-highlight");
+  chartElement.closest(".scroll").scrollLeft = highlight
+    ? Math.max(0, highlight.offsetLeft - chartElement.clientWidth / 2) : 0;
 }
 
 $("signupForm").onsubmit = async (event) => {
@@ -355,14 +371,13 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) interruptCapture();
 });
 if (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches) $("touchHint").hidden = false;
+$("touchBenchmark").onclick = () => {
+  $("benchTab").click();
+  $("benchTab").focus();
+};
 field.addEventListener("pointerdown", (event) => {
   if (event.pointerType === "touch") $("touchHint").hidden = false;
 });
-
-function openSignup() {
-  if (draft && !profile) beginCapture("enroll");
-  else show("signup");
-}
 
 function openResult() {
   draft = null;
@@ -374,11 +389,16 @@ function openResult() {
   }
 }
 
-$("signupTab").onclick = openSignup;
-$("goSignup").onclick = openSignup;
-$("benchTab").addEventListener("click", () => show("bench"));
-$("loginTab").onclick = () => showLogin();
-$("profileTab").onclick = () => { if (unlocked) openResult(); };
+$("practiceTab").onclick = () => {
+  if (screen !== "bench") return;
+  if (practiceScreen === "enroll" || practiceScreen === "verify") beginCapture(practiceScreen);
+  else if (practiceScreen === "result") openResult();
+  else if (practiceScreen === "change") showChange();
+  else if (practiceScreen === "login" || practiceScreen === "ready") showLogin(practiceScreen);
+  else show("signup");
+};
+$("benchTab").addEventListener("click", () => { if (screen !== "bench") show("bench"); });
+$("startComparison").onclick = () => showLogin();
 $("generateSignup").onclick = () => choosePhrase($("signupPhrase"));
 $("generateChange").onclick = () => choosePhrase($("editedPhrase"));
 $("retryCapture").onclick = () => beginCapture(screen);
@@ -392,7 +412,7 @@ $("cancelCapture").onclick = () => {
   }
   draft = null;
   if (profile) showChange();
-  else openSignup();
+  else show("signup");
 };
 $("logout").onclick = () => showLogin();
 document.addEventListener("languagechange", () => {

@@ -33,6 +33,10 @@ def create_app(root=ROOT):
         host.strip() for host in os.getenv("CADENSIG_ALLOWED_HOSTS", "").split(",")
         if host.strip()
     )
+    allowed_hosts.extend(
+        host for key in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+        if (host := os.getenv(key))
+    )
     api.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 
     @api.exception_handler(RequestValidationError)

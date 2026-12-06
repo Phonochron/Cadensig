@@ -1,5 +1,6 @@
 import logging
 import mimetypes
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -27,9 +28,12 @@ def create_app(root=ROOT):
         yield
 
     api = FastAPI(title="Cadensig", lifespan=lifespan, docs_url=None, redoc_url=None)
-    api.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"]
+    allowed_hosts = ["localhost", "127.0.0.1", "[::1]"]
+    allowed_hosts.extend(
+        host.strip() for host in os.getenv("CADENSIG_ALLOWED_HOSTS", "").split(",")
+        if host.strip()
     )
+    api.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 
     @api.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, exc: RequestValidationError):

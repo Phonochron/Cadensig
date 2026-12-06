@@ -100,6 +100,13 @@ def test_local_boundary(client):
         assert client.get(path).status_code == 404
 
 
+def test_configured_host(monkeypatch, synthetic_root):
+    monkeypatch.setenv("CADENSIG_ALLOWED_HOSTS", "demo.example")
+    with TestClient(create_app(synthetic_root), base_url="http://demo.example") as client:
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/health", headers={"Host": "other.example"}).status_code == 400
+
+
 def test_missing_archived_evidence_keeps_verification_available(client):
     response = client.get("/api/benchmark/summary")
     assert response.status_code == 503

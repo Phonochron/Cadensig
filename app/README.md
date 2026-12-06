@@ -10,6 +10,8 @@ uv run --locked --group app uvicorn app.main:app --host 127.0.0.1 --port 8000 --
 
 Open [Cadensig](http://127.0.0.1:8000/). Press Ctrl+C in the terminal to stop it. If `.venv` already holds the original research environment, set `UV_PROJECT_ENVIRONMENT` to a separate environment path. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
+For a hosted instance, set `CADENSIG_ALLOWED_HOSTS` to the public hostname, without a scheme or port. Separate multiple hostnames with commas. Start Uvicorn on `0.0.0.0` and the port assigned by the host. Restore the benchmark files below in the runtime environment before starting the service. The source repository does not include these files.
+
 ## Practice profile
 
 Choose **ID** or **EN**. In **Latihan** or **Practice**, enter a password for the demo and generate or type a practice phrase. Record that phrase three times using a physical keyboard and press and release Enter at the end of each recording. When the reference is ready, choose **Bandingkan Ketikan** or **Compare Typing** and enter the same password to record a comparison.

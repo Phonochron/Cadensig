@@ -6,15 +6,13 @@
     <meta name="theme-color" content="#f4f8f6" />
     <title>Cadensig · Pola Ketik</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/styles.css?v=6" />
-    <script type="module" src="/app.js?v=5"></script>
+    <link rel="stylesheet" href="/styles.css?v=21" />
+    <script type="module" src="/app.js?v=15"></script>
   </head>
   <body>
+    <canvas id="ambientRhythm" aria-hidden="true"></canvas>
     <header class="site-header">
       <div class="shell header-inner">
-        <div class="mast">
-          <div class="brand"><span class="mark" aria-hidden="true">▂▆▄█▃</span> Cadensig</div>
-        </div>
         <nav aria-label="Cadensig">
           <button id="practiceTab" aria-controls="profilePage" aria-pressed="true" data-en="Practice">Latihan</button>
           <button id="benchTab" aria-controls="bench" aria-pressed="false" data-en="Test Model">Uji Model</button>
@@ -155,15 +153,23 @@
       </section>
       <section id="profilePage" class="profile-layout" aria-labelledby="profileTitle">
         <div class="profile-context">
-          <h1 id="profileTitle" data-en="Find your typing rhythm">Kenali ritme ketikan Anda</h1>
-          <p class="intro" data-en="Record a phrase, then see where your timing changes when you type it again.">
-            Rekam satu frasa, lalu lihat bagian mana yang berubah saat Anda mengetiknya kembali.</p>
-          <figure class="rhythm-example">
-            <figcaption data-en="Example of key timing">Contoh ritme ketik</figcaption>
-            <div class="rhythm-track" aria-hidden="true">
+          <p class="context-kicker" data-en="A closer look at how you type">Kenali pola ketik Anda</p>
+          <h1 id="profileTitle" data-en="Your typing has a rhythm of its own">Cara Anda mengetik punya ritme.</h1>
+          <p class="intro" data-en="Every key press has a duration. Record a phrase and see how yours changes each time.">
+            Setiap tombol punya durasi. Rekam frasa dan lihat bagaimana ritme Anda berubah di setiap percobaan.</p>
+          <figure class="typing-example">
+            <figcaption data-en="What makes up a typing pattern?">Apa yang membentuk pola ketik?</figcaption>
+            <div class="typing-keys" aria-hidden="true">
               <span>A</span><span>W</span><span>A</span><span>N</span>
             </div>
-            <p data-en="Each bar represents how long a key is held.">Setiap batang menggambarkan lama tombol ditahan.</p>
+            <div class="typing-timeline" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="typing-explanations">
+              <p><strong data-en="Key hold">Lama tekan</strong><span data-en="Time a key is held">Durasi tombol ditahan</span></p>
+              <p><strong data-en="Key interval">Jeda tombol</strong><span data-en="Time between key presses">Waktu antara dua tombol</span></p>
+            </div>
+            <p class="example-note" data-en="Illustrative example">Contoh ilustrasi</p>
           </figure>
         </div>
         <ol class="profile-steps">
@@ -178,7 +184,7 @@
             <button id="touchBenchmark" type="button" data-en="Open Model Evaluation">Buka Evaluasi Model</button>
           </div>
           <section id="signupPanel" class="profile-panel">
-            <h2 data-en="Practice profile">Profil Latihan</h2>
+            <h2 data-en="Create your reference">Buat acuan ketikan</h2>
             <p class="hint" data-en="Use a physical keyboard to record the same phrase three times.">
               Gunakan keyboard fisik untuk merekam frasa yang sama tiga kali.</p>
             <form id="signupForm" autocomplete="off" novalidate>
@@ -231,7 +237,14 @@
               aria-describedby="captureHint captureStatus" disabled />
             <p class="hint" id="captureHint" data-en="Type the phrase exactly as shown, then press and release Enter.">
               Ketik frasa persis seperti yang ditampilkan, lalu tekan dan lepas Enter.</p>
-            <div id="captureTrace" class="capture-trace" aria-hidden="true"></div>
+            <div class="capture-visual">
+              <div class="capture-visual-heading">
+                <span data-en="Typing in this attempt">Ketikan pada percobaan ini</span>
+                <span id="captureCount" aria-live="off"></span>
+              </div>
+              <div class="capture-meter" role="progressbar" aria-label="Kemajuan frasa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+              <div id="captureTrace" class="capture-trace" aria-hidden="true"></div>
+            </div>
             <p class="hint" id="captureStatus" role="status"></p>
             <div class="buttons">
               <button type="button" id="retryCapture" data-en="Try Again" hidden>Ulangi</button>

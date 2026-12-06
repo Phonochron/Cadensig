@@ -105,7 +105,14 @@ function timingBar(key, duration, scale) {
 }
 
 function showCapture() {
-  field.value = capture.challenge.slice(0, capture.position);
+  const typed = Math.min(capture.position, capture.challenge.length);
+  const total = capture.challenge.length;
+  const percent = Math.round(typed / total * 100);
+  field.value = capture.challenge.slice(0, typed);
+  $("captureCount").textContent = `${typed} / ${total}`;
+  const meter = document.querySelector(".capture-meter");
+  meter.setAttribute("aria-valuenow", String(percent));
+  meter.firstElementChild.style.width = `${percent}%`;
   setText("captureStatus", ...capture.message);
   $("retryCapture").hidden = capture.status !== "invalid";
   const rows = capture.rows.filter((row) => row.key !== "Enter");

@@ -23,7 +23,7 @@ notebooks = [
 ]
 test = [
     { include-group = "app" },
-    # Starlette 1.10's test client imports httpx2. This is intentional.
+    # Starlette's TestClient imports httpx2; plain httpx is deprecated there.
     "httpx2",
     "pytest",
     "ruff",

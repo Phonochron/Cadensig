@@ -22,6 +22,8 @@ The practice profile uses a salted password verifier and in-memory timing refere
 
 ## Benchmark files
 
+The benchmark files are not committed to this public repository. The hosted demo downloads them from a private Vercel Blob store, checks the bundle hash, and fails closed if anything is missing. The [root README](../README.md#benchmark-assets-are-not-in-this-repository) explains that path.
+
 Restore the following files from the research backup at their exact paths. Keep the original split manifest bytes and restore the pinned hashes. The practice profile can run independently from these files.
 
 | File | Purpose |

@@ -24,6 +24,7 @@ jobs:
           required_files = """
           README.md
           CHANGELOG.md
+          LICENSE
           .gitignore
           pyproject.toml
           uv.lock

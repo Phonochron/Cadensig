@@ -1,6 +1,7 @@
 import logging
 import mimetypes
 import os
+import shutil
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.schemas import Attempt, Enrollment, Evidence, Health, ModelInfo, Result
 from app.services.benchmark import Benchmark
+from app.services.private_artifacts import prepare_root
 
 ROOT = Path(__file__).resolve().parents[1]
 logger = logging.getLogger(__name__)
@@ -20,11 +22,16 @@ logger = logging.getLogger(__name__)
 def create_app(root=ROOT):
     @asynccontextmanager
     async def lifespan(app):
+        benchmark_root = root
         try:
-            app.state.benchmark = Benchmark(root)
+            benchmark_root = prepare_root(root)
+            app.state.benchmark = Benchmark(benchmark_root)
         except (OSError, ValueError, KeyError, RuntimeError, TypeError):
             logger.exception("Benchmark initialization failed")
             app.state.benchmark = None
+        finally:
+            if benchmark_root != root:
+                shutil.rmtree(benchmark_root, ignore_errors=True)
         yield
 
     api = FastAPI(title="Cadensig", lifespan=lifespan, docs_url=None, redoc_url=None)

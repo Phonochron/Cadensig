@@ -27,6 +27,6 @@ The notebooks audit the [CMU dataset](data/README.md), split participants, train
 | [05](notebooks/05_model_evaluation.ipynb) and [06](notebooks/06_error_analysis.ipynb) | Evaluate the frozen models and analyze errors |
 | [99](notebooks/99_quality_checks.ipynb) | Document quality checks |
 
-Follow-up work covers [repeated participant splits](docs/07_stage4_b0_cv.md), [enrollment size and model variants](docs/08_stage5_b0_variants.md), and [browser timing and pilot preparation](docs/09_stage6_live_validation.md). See [maintenance](docs/06_maintenance.md) for reproducing R5 and the [AI usage log](docs/05_ai_usage_log.md) for assisted work and verification.
+Follow-up work covers [repeated participant splits](docs/07_b0_cross_validation.md), [enrollment size and model variants](docs/08_b0_variants.md), and [browser timing and pilot preparation](docs/09_live_validation.md). See [maintenance](docs/06_maintenance.md) for reproducing R5 and the [AI usage log](docs/05_ai_usage_log.md) for assisted work and verification.
 
 COMP6826001 Deep Learning, BINUS University, 2026/2027.

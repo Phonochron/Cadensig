@@ -34,7 +34,7 @@ Restore the following files from the research backup at their exact paths. Keep 
 
 Open **Uji Model** or **Test Model**, choose a scenario, and run inference. **Sample Settings** lets you choose the claimed identity, typist, session, and attempt. The simulated login assumes a correct password. Device confirmation is scripted and follows the source identity.
 
-The B0 service scales 31 ordered features, encodes them on CPU, and compares the result with the mean enrollment embedding for the claimed identity. The pinned cosine threshold determines the model decision. The proof from R5 covers the fixed CMU phrase and eight held-out identities. Live browser equivalence and practical authentication remain unvalidated. [B0 protocol](../docs/03_experiment_protocol.md#final-test-results) · [Browser timing and pilot](../docs/09_stage6_live_validation.md)
+The B0 service scales 31 ordered features, encodes them on CPU, and compares the result with the mean enrollment embedding for the claimed identity. The pinned cosine threshold determines the model decision. The proof from R5 covers the fixed CMU phrase and eight held-out identities. Live browser equivalence and practical authentication remain unvalidated. [B0 protocol](../docs/03_experiment_protocol.md#final-test-results) · [Browser timing and pilot](../docs/09_live_validation.md)
 
 Model output is served by `POST /api/benchmark/verify`. Metadata and readiness come from `GET /api/model`, `GET /api/health`, and `GET /api/benchmark/identities`. The archived evidence is served by `GET /api/benchmark/summary`. The batch screen draws 10 owner and 10 other-person comparisons. Its CSV covers the benchmark attempts completed in this tab.
 

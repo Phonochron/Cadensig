@@ -1,6 +1,6 @@
 # Tahap 5 · Paired B0 experiments
 
-This follow-up evaluates one change at a time using the [Tahap 4 protocol](07_stage4_b0_cv.md). The [study manifest](../configs/stage5_b0_study.json) fixes the variants and random draws. This study uses the original two split seeds, five folds per split and two training seeds. Each fold has separate training, validation and outer-test identities. The enrolled references still use sessions 1–4 and verification uses sessions 5–8. The original R5 model remains the reference for the demo.
+This follow-up evaluates one change at a time using the [Tahap 4 protocol](07_b0_cross_validation.md). The [study manifest](../configs/stage5_b0_study.json) fixes the variants and random draws. This study uses the original two split seeds, five folds per split and two training seeds. Each fold has separate training, validation and outer-test identities. The enrolled references still use sessions 1–4 and verification uses sessions 5–8. The original R5 model remains the reference for the demo.
 
 ## Comparisons
 
@@ -60,7 +60,7 @@ The audit reconstructed **1,320 validation thresholds and corresponding error co
 Restore the original local CMU CSV and the Tahap 4 study directory. Use the recorded GPU software stack for comparison with the results below. The locked CPU environment can also run the experiment into a separate study directory.
 
 ```sh
-python -m experiments.stage5_b0_study
+python -m experiments.b0_variant_study
 ```
 
 Local results are ignored by Git under `artifacts/metrics/stage5_b0_variants_v1/`. The output contains `study.json`, `operating_points.csv`, `paired_deltas.csv`, `summary.csv`, `enrollment.png`, and the trained variant checkpoints, scaler parameters, histories and scores. Completed training runs can resume with the same study configuration and provenance. Use a different study ID after changing the design or the environment.

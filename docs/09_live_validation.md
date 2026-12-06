@@ -45,7 +45,7 @@ Dokumen versi yang disetujui perlu menyertakan ruang ID partisipan, keputusan, t
 
 ```sh
 node --test app/tests/test_capture.mjs
-uv run --locked --group notebooks python -m experiments.stage6_cmu_check
+uv run --locked --group notebooks python -m experiments.cmu_timing_check
 ```
 
 Pemeriksaan CSV memakai file CMU lokal dan mencetak maksimum residual agregat. Pemeriksaan Chrome yang dijelaskan pada [panduan aplikasi](../app/README.md#testing-and-evidence) memakai input otomatis. Pemeriksaan ini menguji capture dan privasi di browser, termasuk urutan pelepasan tombol, tanpa merepresentasikan uji dua keyboard fisik.

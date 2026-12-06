@@ -1,1 +1,3 @@
 /configs/split_manifest.json -text whitespace=cr-at-eol
+/configs/evaluation_lock.json text eol=lf
+/notebooks/02_baseline_model.ipynb text eol=crlf

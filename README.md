@@ -1,5 +1,11 @@
 # Cadensig
 
+> **A keystroke-dynamics research demo with a browser practice flow and a separately evaluated biometric verifier.**
+
+[Live demo](https://cadensig.vercel.app/) · [Try the two modes](#what-you-can-try) · [Results](#results) · [Run locally](#run-locally) · [Limitations](#limitations)
+
+**Stack:** Python · PyTorch · FastAPI · JavaScript · Jupyter
+
 **Try it online: [cadensig.vercel.app](https://cadensig.vercel.app)**
 
 Cadensig is a research demo that recognises people from the rhythm of their typing. It looks at how long each key is held and how quickly one key follows another, then compares that pattern with a stored reference. Think of it as a second signal after a password check, not a replacement for the password itself.
